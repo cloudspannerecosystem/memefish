@@ -220,6 +220,27 @@ func (v *Var) StringExprToGo(x string) string {
 	return fmt.Sprintf("%s.%s", x, v.Name)
 }
 
+// PosDeref represents a "*PosVar" expression.
+type PosDeref struct {
+	Var *Var
+}
+
+func (p *PosDeref) Unparse() string {
+	return "*" + p.Var.Unparse()
+}
+
+func (p *PosDeref) EvalPos(x any) token.Pos {
+	field := fieldOf(x, p.Var.Name)
+	if field.IsNil() {
+		return token.InvalidPos
+	}
+	return token.Pos(field.Elem().Int())
+}
+
+func (p *PosDeref) PosExprToGo(x string) string {
+	return fmt.Sprintf("posDeref(%s)", p.Var.PosExprToGo(x))
+}
+
 // NodePos represents a "NodeExpr.pos" expression.
 type NodePos struct {
 	Expr NodeExpr

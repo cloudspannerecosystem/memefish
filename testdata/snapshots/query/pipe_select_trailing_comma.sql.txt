@@ -51,6 +51,7 @@
                 },
               },
             },
+            TrailingComma: &34,
           },
         },
       },
@@ -67,6 +68,7 @@
             },
           },
         },
+        TrailingComma: &48,
       },
       &ast.PipeWhere{
         Pipe: 50,
