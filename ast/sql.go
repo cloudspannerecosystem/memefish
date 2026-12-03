@@ -544,6 +544,7 @@ func (c *TVFCallExpr) SQL() string {
 		sqlJoin(c.NamedArgs, ", ") +
 		")" +
 		sqlOpt(" ", c.Hint, "") +
+		sqlOpt(" ", c.As, "") +
 		sqlOpt(" ", c.Sample, "")
 }
 
@@ -915,7 +916,7 @@ func (c *CreateSequence) SQL() string {
 	return "CREATE SEQUENCE " +
 		strOpt(c.IfNotExists, "IF NOT EXISTS ") +
 		c.Name.SQL() +
-		strOpt(len(c.Params) > 0, " "+sqlJoin(c.Params, "")) +
+		strOpt(len(c.Params) > 0, " "+sqlJoin(c.Params, " ")) +
 		sqlOpt(" ", c.Options, "")
 }
 
@@ -1123,7 +1124,8 @@ func (c *CreateIndex) SQL() string {
 func (c *CreateVectorIndex) SQL() string {
 	return "CREATE VECTOR INDEX " +
 		strOpt(c.IfNotExists, "IF NOT EXISTS ") +
-		c.Name.SQL() + " ON " + c.TableName.SQL() + " (" + c.ColumnName.SQL() + ") " +
+		c.Name.SQL() + " ON " + c.TableName.SQL() + " (" + c.ColumnName.SQL() +
+		strOpt(len(c.ExtraKeyColumns) > 0, ", "+sqlJoin(c.ExtraKeyColumns, ", ")) + ") " +
 		sqlOpt("", c.Storing, " ") +
 		sqlOpt("", c.Where, " ") +
 		c.Options.SQL()
@@ -1138,7 +1140,7 @@ func (a *VectorIndexSetOptions) SQL() string { return "SET " + a.Options.SQL() }
 func (v *VectorIndexRebuild) SQL() string { return "REBUILD" }
 
 func (c *CreateChangeStream) SQL() string {
-	return "CREATE CHANGE STREAM " + c.Name.SQL() +
+	return "CREATE CHANGE STREAM " + strOpt(c.IfNotExists, "IF NOT EXISTS ") + c.Name.SQL() +
 		sqlOpt(" ", c.For, "") +
 		sqlOpt(" ", c.Options, "")
 }
@@ -1172,7 +1174,7 @@ func (c *ChangeStreamForTable) SQL() string {
 }
 
 func (d *DropChangeStream) SQL() string {
-	return "DROP CHANGE STREAM " + d.Name.SQL()
+	return "DROP CHANGE STREAM " + strOpt(d.IfExists, "IF EXISTS ") + d.Name.SQL()
 }
 
 func (s *Storing) SQL() string {

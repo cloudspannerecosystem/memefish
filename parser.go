@@ -1338,6 +1338,7 @@ func (p *Parser) parseTVFCallExpr(ids []*ast.Ident) *ast.TVFCallExpr {
 
 	rparen := p.expect(")").Pos
 	hint := p.tryParseHint()
+	as := p.tryParseAsAlias(withOptionalAs)
 	sample := p.tryParseTableSample()
 
 	return &ast.TVFCallExpr{
@@ -1346,6 +1347,7 @@ func (p *Parser) parseTVFCallExpr(ids []*ast.Ident) *ast.TVFCallExpr {
 		Args:      args,
 		NamedArgs: namedArgs,
 		Hint:      hint,
+		As:        as,
 		Sample:    sample,
 	}
 }
@@ -3930,7 +3932,7 @@ func (p *Parser) parseCreateSequence(pos token.Pos) *ast.CreateSequence {
 	ifNotExists := p.parseIfNotExists()
 	name := p.parsePath()
 	params := p.parseSequenceParams()
-	options := p.parseOptions()
+	options := p.tryParseOptions()
 
 	return &ast.CreateSequence{
 		Create:      pos,
@@ -4393,6 +4395,11 @@ func (p *Parser) parseCreateVectorIndex(pos token.Pos) *ast.CreateVectorIndex {
 	tableName := p.parseIdent()
 	p.expect("(")
 	columnName := p.parseIdent()
+	var extraKeyColumns []*ast.Ident
+	if p.Token.Kind == "," {
+		p.nextToken()
+		extraKeyColumns = parseCommaSeparatedList(p, p.parseIdent)
+	}
 	p.expect(")")
 
 	storing := p.tryParseStoring()
@@ -4400,14 +4407,15 @@ func (p *Parser) parseCreateVectorIndex(pos token.Pos) *ast.CreateVectorIndex {
 	options := p.parseOptions()
 
 	return &ast.CreateVectorIndex{
-		Create:      pos,
-		IfNotExists: ifNotExists,
-		Name:        name,
-		TableName:   tableName,
-		ColumnName:  columnName,
-		Storing:     storing,
-		Where:       where,
-		Options:     options,
+		Create:          pos,
+		IfNotExists:     ifNotExists,
+		Name:            name,
+		TableName:       tableName,
+		ColumnName:      columnName,
+		ExtraKeyColumns: extraKeyColumns,
+		Storing:         storing,
+		Where:           where,
+		Options:         options,
 	}
 }
 
@@ -4568,10 +4576,12 @@ func (p *Parser) parseCreateIndex(pos token.Pos) *ast.CreateIndex {
 func (p *Parser) parseCreateChangeStream(pos token.Pos) *ast.CreateChangeStream {
 	p.expectKeywordLike("CHANGE")
 	p.expectKeywordLike("STREAM")
+	ifNotExists := p.parseIfNotExists()
 	name := p.parseIdent()
 	cs := &ast.CreateChangeStream{
-		Create: pos,
-		Name:   name,
+		Create:      pos,
+		IfNotExists: ifNotExists,
+		Name:        name,
 	}
 	if p.Token.Kind == "FOR" {
 		cs.For = p.parseChangeStreamFor()
@@ -4628,10 +4638,12 @@ func (p *Parser) parseAlterChangeStream(pos token.Pos) *ast.AlterChangeStream {
 func (p *Parser) parseDropChangeStream(pos token.Pos) *ast.DropChangeStream {
 	p.expectKeywordLike("CHANGE")
 	p.expectKeywordLike("STREAM")
+	ifExists := p.parseIfExists()
 	name := p.parseIdent()
 	return &ast.DropChangeStream{
-		Drop: pos,
-		Name: name,
+		Drop:     pos,
+		IfExists: ifExists,
+		Name:     name,
 	}
 }
 
@@ -4772,10 +4784,10 @@ func (p *Parser) parseSqlSecurity() ast.SecurityType {
 func (p *Parser) parseChangeStreamFor() ast.ChangeStreamFor {
 	pos := p.expect("FOR").Pos
 	if p.Token.Kind == "ALL" {
-		p.nextToken()
+		all := p.expect("ALL").Pos
 		return &ast.ChangeStreamForAll{
 			For: pos,
-			All: p.Token.Pos,
+			All: all,
 		}
 
 	}
