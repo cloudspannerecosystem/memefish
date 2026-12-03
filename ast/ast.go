@@ -1661,10 +1661,11 @@ type CallExpr struct {
 //		{{.NamedArgs | sqlJoin ", "}}
 //	)
 //	{{.Hint | sqlOpt}}
+//	{{.As | sqlOpt}}
 //	{{.Sample | sqlOpt}}
 type TVFCallExpr struct {
 	// pos = Name.pos
-	// end = (Sample ?? Hint).end || Rparen + 1
+	// end = (Sample ?? As ?? Hint).end || Rparen + 1
 
 	Rparen token.Pos // position of ")"
 
@@ -1672,6 +1673,7 @@ type TVFCallExpr struct {
 	Args      []TVFArg
 	NamedArgs []*NamedArg
 	Hint      *Hint        // optional
+	As        *AsAlias     // optional
 	Sample    *TableSample // optional
 }
 
@@ -3562,7 +3564,10 @@ type CreateIndex struct {
 // CreateVectorIndex is CREATE VECTOR INDEX statement node.
 //
 //	CREATE VECTOR INDEX {if .IfNotExists}}IF NOT EXISTS{{end}} {{.Name | sql}}
-//	ON {{.TableName | sql}}({{.ColumnName | sql}})
+//	ON {{.TableName | sql}}(
+//	  {{.ColumnName | sql}}{{if .ExtraKeyColumns}},
+//	  {{.ExtraKeyColumns | sqlJoin ", "}}{{end}}
+//	)
 //	{{.Storing | sqlOpt}}
 //	{{if .Where}}WHERE {{.Where | sql}}{{end}}
 //	{{.Options | sql}}
@@ -3572,11 +3577,12 @@ type CreateVectorIndex struct {
 
 	Create token.Pos // position of "CREATE" keyword
 
-	IfNotExists bool // optional
-	Name        *Ident
-	TableName   *Ident
-	ColumnName  *Ident
-	Storing     *Storing // optional
+	IfNotExists     bool // optional
+	Name            *Ident
+	TableName       *Ident
+	ColumnName      *Ident
+	ExtraKeyColumns []*Ident // optional
+	Storing         *Storing // optional
 
 	// It only allows `WHERE column_name IS NOT NULL` for now, but we still relax the condition
 	// by reusing the `parseWhere` function for sake of it may be extended more conditions in the future.
@@ -3622,16 +3628,17 @@ type VectorIndexRebuild struct {
 
 // CreateChangeStream is CREATE CHANGE STREAM statement node.
 //
-//	CREATE CHANGE STREAM {{.Name | sql}} {{.For | sqlOpt}} {{.Options | sqlOpt}}
+//	CREATE CHANGE STREAM {{if .IfNotExists}}IF NOT EXISTS{{end}} {{.Name | sql}} {{.For | sqlOpt}} {{.Options | sqlOpt}}
 type CreateChangeStream struct {
 	// pos = Create
 	// end = (Options ?? For ?? Name).end
 
 	Create token.Pos // position of "CREATE" keyword
 
-	Name    *Ident
-	For     ChangeStreamFor // optional
-	Options *Options        // optional
+	IfNotExists bool
+	Name        *Ident
+	For         ChangeStreamFor // optional
+	Options     *Options        // optional
 }
 
 // ChangeStreamForAll is FOR ALL node in CREATE CHANGE STREAM
@@ -3818,14 +3825,15 @@ type DropRole struct {
 
 // DropChangeStream is DROP CHANGE STREAM  statement node.
 //
-//	DROP CHANGE STREAM {{.Name | sql}}
+//	DROP CHANGE STREAM {{if .IfExists}}IF EXISTS{{end}} {{.Name | sql}}
 type DropChangeStream struct {
 	// pos = Drop
 	// end = Name.end
 
 	Drop token.Pos // position of "DROP" keyword
 
-	Name *Ident
+	IfExists bool
+	Name     *Ident
 }
 
 // Grant is GRANT statement node.
