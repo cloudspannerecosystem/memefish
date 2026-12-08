@@ -1,0 +1,214 @@
+--- select_pseudo_keyword_function_names.sql
+SELECT SAFE_CAST, REPLACE_FIELDS, SEQUENCE, SAFE_CAST.x, SAFE_CAST(1 AS STRING), REPLACE_FIELDS(S, 1 AS a)
+FROM T
+WHERE SAFE_CAST > 0 AND F(SEQUENCE) AND F(SEQUENCE + 1, SEQUENCE.x)
+ORDER BY REPLACE_FIELDS
+--- AST
+&ast.QueryStatement{
+  Query: &ast.Query{
+    Query: &ast.Select{
+      Results: []ast.SelectItem{
+        &ast.ExprSelectItem{
+          Expr: &ast.Ident{
+            NamePos: 7,
+            NameEnd: 16,
+            Name:    "SAFE_CAST",
+          },
+        },
+        &ast.ExprSelectItem{
+          Expr: &ast.Ident{
+            NamePos: 18,
+            NameEnd: 32,
+            Name:    "REPLACE_FIELDS",
+          },
+        },
+        &ast.ExprSelectItem{
+          Expr: &ast.Ident{
+            NamePos: 34,
+            NameEnd: 42,
+            Name:    "SEQUENCE",
+          },
+        },
+        &ast.ExprSelectItem{
+          Expr: &ast.Path{
+            Idents: []*ast.Ident{
+              &ast.Ident{
+                NamePos: 44,
+                NameEnd: 53,
+                Name:    "SAFE_CAST",
+              },
+              &ast.Ident{
+                NamePos: 54,
+                NameEnd: 55,
+                Name:    "x",
+              },
+            },
+          },
+        },
+        &ast.ExprSelectItem{
+          Expr: &ast.CastExpr{
+            Cast:   57,
+            Rparen: 78,
+            Safe:   true,
+            Expr:   &ast.IntLiteral{
+              ValuePos: 67,
+              ValueEnd: 68,
+              Base:     10,
+              Value:    "1",
+            },
+            Type: &ast.SimpleType{
+              NamePos: 72,
+              Name:    "STRING",
+            },
+          },
+        },
+        &ast.ExprSelectItem{
+          Expr: &ast.ReplaceFieldsExpr{
+            ReplaceFields: 81,
+            Rparen:        105,
+            Expr:          &ast.Ident{
+              NamePos: 96,
+              NameEnd: 97,
+              Name:    "S",
+            },
+            Fields: []*ast.ReplaceFieldsArg{
+              &ast.ReplaceFieldsArg{
+                Expr: &ast.IntLiteral{
+                  ValuePos: 99,
+                  ValueEnd: 100,
+                  Base:     10,
+                  Value:    "1",
+                },
+                Field: &ast.Path{
+                  Idents: []*ast.Ident{
+                    &ast.Ident{
+                      NamePos: 104,
+                      NameEnd: 105,
+                      Name:    "a",
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      From: &ast.From{
+        From:   107,
+        Source: &ast.TableName{
+          Table: &ast.Ident{
+            NamePos: 112,
+            NameEnd: 113,
+            Name:    "T",
+          },
+        },
+      },
+      Where: &ast.Where{
+        Where: 114,
+        Expr:  &ast.BinaryExpr{
+          Op:   "AND",
+          Left: &ast.BinaryExpr{
+            Op:   "AND",
+            Left: &ast.BinaryExpr{
+              Op:   ">",
+              Left: &ast.Ident{
+                NamePos: 120,
+                NameEnd: 129,
+                Name:    "SAFE_CAST",
+              },
+              Right: &ast.IntLiteral{
+                ValuePos: 132,
+                ValueEnd: 133,
+                Base:     10,
+                Value:    "0",
+              },
+            },
+            Right: &ast.CallExpr{
+              Rparen: 148,
+              Func:   &ast.Path{
+                Idents: []*ast.Ident{
+                  &ast.Ident{
+                    NamePos: 138,
+                    NameEnd: 139,
+                    Name:    "F",
+                  },
+                },
+              },
+              Args: []ast.Arg{
+                &ast.ExprArg{
+                  Expr: &ast.Ident{
+                    NamePos: 140,
+                    NameEnd: 148,
+                    Name:    "SEQUENCE",
+                  },
+                },
+              },
+            },
+          },
+          Right: &ast.CallExpr{
+            Rparen: 180,
+            Func:   &ast.Path{
+              Idents: []*ast.Ident{
+                &ast.Ident{
+                  NamePos: 154,
+                  NameEnd: 155,
+                  Name:    "F",
+                },
+              },
+            },
+            Args: []ast.Arg{
+              &ast.ExprArg{
+                Expr: &ast.BinaryExpr{
+                  Op:   "+",
+                  Left: &ast.Ident{
+                    NamePos: 156,
+                    NameEnd: 164,
+                    Name:    "SEQUENCE",
+                  },
+                  Right: &ast.IntLiteral{
+                    ValuePos: 167,
+                    ValueEnd: 168,
+                    Base:     10,
+                    Value:    "1",
+                  },
+                },
+              },
+              &ast.ExprArg{
+                Expr: &ast.Path{
+                  Idents: []*ast.Ident{
+                    &ast.Ident{
+                      NamePos: 170,
+                      NameEnd: 178,
+                      Name:    "SEQUENCE",
+                    },
+                    &ast.Ident{
+                      NamePos: 179,
+                      NameEnd: 180,
+                      Name:    "x",
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    OrderBy: &ast.OrderBy{
+      Order: 182,
+      Items: []*ast.OrderByItem{
+        &ast.OrderByItem{
+          DirPos: -1,
+          Expr:   &ast.Ident{
+            NamePos: 191,
+            NameEnd: 205,
+            Name:    "REPLACE_FIELDS",
+          },
+        },
+      },
+    },
+  },
+}
+
+--- SQL
+SELECT SAFE_CAST, REPLACE_FIELDS, SEQUENCE, SAFE_CAST.x, SAFE_CAST(1 AS STRING), REPLACE_FIELDS(S, 1 AS a) FROM T WHERE SAFE_CAST > 0 AND F(SEQUENCE) AND F(SEQUENCE + 1, SEQUENCE.x) ORDER BY REPLACE_FIELDS
