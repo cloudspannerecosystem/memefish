@@ -1,0 +1,69 @@
+--- select_with_sequence_function_quoted_and_qualified.sql
+SELECT GET_NEXT_SEQUENCE_VALUE(SEQUENCE `my sequence`), GET_NEXT_SEQUENCE_VALUE(SEQUENCE my_schema.my_sequence)
+--- AST
+&ast.QueryStatement{
+  Query: &ast.Select{
+    Results: []ast.SelectItem{
+      &ast.ExprSelectItem{
+        Expr: &ast.CallExpr{
+          Rparen: 53,
+          Func:   &ast.Path{
+            Idents: []*ast.Ident{
+              &ast.Ident{
+                NamePos: 7,
+                NameEnd: 30,
+                Name:    "GET_NEXT_SEQUENCE_VALUE",
+              },
+            },
+          },
+          Args: []ast.Arg{
+            &ast.SequenceArg{
+              Sequence: 31,
+              Expr:     &ast.Ident{
+                NamePos: 40,
+                NameEnd: 53,
+                Name:    "my sequence",
+              },
+            },
+          },
+        },
+      },
+      &ast.ExprSelectItem{
+        Expr: &ast.CallExpr{
+          Rparen: 110,
+          Func:   &ast.Path{
+            Idents: []*ast.Ident{
+              &ast.Ident{
+                NamePos: 56,
+                NameEnd: 79,
+                Name:    "GET_NEXT_SEQUENCE_VALUE",
+              },
+            },
+          },
+          Args: []ast.Arg{
+            &ast.SequenceArg{
+              Sequence: 80,
+              Expr:     &ast.Path{
+                Idents: []*ast.Ident{
+                  &ast.Ident{
+                    NamePos: 89,
+                    NameEnd: 98,
+                    Name:    "my_schema",
+                  },
+                  &ast.Ident{
+                    NamePos: 99,
+                    NameEnd: 110,
+                    Name:    "my_sequence",
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+}
+
+--- SQL
+SELECT GET_NEXT_SEQUENCE_VALUE(SEQUENCE `my sequence`), GET_NEXT_SEQUENCE_VALUE(SEQUENCE my_schema.my_sequence)
