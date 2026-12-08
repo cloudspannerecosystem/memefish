@@ -1,0 +1,4 @@
+CREATE TABLE Probe (
+    Id INT64 NOT NULL,
+    CONSTRAINT Positive UNIQUE (Id)
+) PRIMARY KEY (Id)

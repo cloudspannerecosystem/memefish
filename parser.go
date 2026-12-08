@@ -3690,6 +3690,9 @@ func (p *Parser) parseCreateTable(pos token.Pos) *ast.CreateTable {
 			break
 		}
 		switch {
+		// The cases after this one are the elements that lookaheadTableConstraintOrSynonym accepts.
+		case !p.lookaheadTableConstraintOrSynonym():
+			columns = append(columns, p.parseColumnDef())
 		case p.Token.IsKeywordLike("CONSTRAINT"):
 			constraints = append(constraints, p.parseConstraint())
 		case p.Token.IsKeywordLike("FOREIGN"):
@@ -3713,8 +3716,6 @@ func (p *Parser) parseCreateTable(pos token.Pos) *ast.CreateTable {
 		case p.Token.IsKeywordLike("SYNONYM"):
 			synonym := p.parseSynonym()
 			synonyms = append(synonyms, synonym)
-		default:
-			columns = append(columns, p.parseColumnDef())
 		}
 		if p.Token.Kind != "," {
 			break
@@ -3768,6 +3769,41 @@ func (p *Parser) parseCreateTable(pos token.Pos) *ast.CreateTable {
 		Cluster:           cluster,
 		RowDeletionPolicy: rdp,
 		Options:           options,
+	}
+}
+
+// lookaheadTableConstraintOrSynonym reports whether a CREATE TABLE element is a table constraint
+// or a synonym, not a column definition.
+// CONSTRAINT, FOREIGN, CHECK, PRIMARY and SYNONYM are not reserved, so they can also be column names,
+// such as "PRIMARY BOOL", or "FOREIGN KEY" for a column of the proto type KEY.
+// As the emulator's parser does, it decides by up to three tokens:
+// "CONSTRAINT name FOREIGN", "CONSTRAINT name CHECK", "FOREIGN KEY (", "PRIMARY KEY (", "CHECK (" and "SYNONYM (".
+func (p *Parser) lookaheadTableConstraintOrSynonym() bool {
+	lexer := p.cloneLexer()
+	defer func() {
+		p.Lexer = lexer
+	}()
+
+	switch {
+	case p.Token.IsKeywordLike("CONSTRAINT"):
+		p.nextToken()
+		if p.Token.Kind != token.TokenIdent {
+			return false
+		}
+		p.nextToken()
+		return p.Token.IsKeywordLike("FOREIGN") || p.Token.IsKeywordLike("CHECK")
+	case p.Token.IsKeywordLike("FOREIGN"), p.Token.IsKeywordLike("PRIMARY"):
+		p.nextToken()
+		if !p.Token.IsKeywordLike("KEY") {
+			return false
+		}
+		p.nextToken()
+		return p.Token.Kind == "("
+	case p.Token.IsKeywordLike("CHECK"), p.Token.IsKeywordLike("SYNONYM"):
+		p.nextToken()
+		return p.Token.Kind == "("
+	default:
+		return false
 	}
 }
 

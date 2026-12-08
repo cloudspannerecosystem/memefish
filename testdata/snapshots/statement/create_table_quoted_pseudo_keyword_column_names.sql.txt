@@ -1,0 +1,132 @@
+--- create_table_quoted_pseudo_keyword_column_names.sql
+CREATE TABLE Probe (
+    Id INT64 NOT NULL,
+    `CONSTRAINT` BOOL,
+    `FOREIGN` BOOL,
+    `CHECK` BOOL,
+    `PRIMARY` BOOL,
+    `SYNONYM` BOOL
+) PRIMARY KEY (Id)
+--- AST
+&ast.CreateTable{
+  Rparen:           144,
+  PrimaryKeyRparen: 161,
+  Name:             &ast.Path{
+    Idents: []*ast.Ident{
+      &ast.Ident{
+        NamePos: 13,
+        NameEnd: 18,
+        Name:    "Probe",
+      },
+    },
+  },
+  Columns: []*ast.ColumnDef{
+    &ast.ColumnDef{
+      Null: 38,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 25,
+        NameEnd: 27,
+        Name:    "Id",
+      },
+      Type: &ast.ScalarSchemaType{
+        NamePos: 28,
+        Name:    "INT64",
+      },
+      NotNull: true,
+      Hidden:  -1,
+    },
+    &ast.ColumnDef{
+      Null: -1,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 48,
+        NameEnd: 60,
+        Name:    "CONSTRAINT",
+      },
+      Type: &ast.ScalarSchemaType{
+        NamePos: 61,
+        Name:    "BOOL",
+      },
+      Hidden: -1,
+    },
+    &ast.ColumnDef{
+      Null: -1,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 71,
+        NameEnd: 80,
+        Name:    "FOREIGN",
+      },
+      Type: &ast.ScalarSchemaType{
+        NamePos: 81,
+        Name:    "BOOL",
+      },
+      Hidden: -1,
+    },
+    &ast.ColumnDef{
+      Null: -1,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 91,
+        NameEnd: 98,
+        Name:    "CHECK",
+      },
+      Type: &ast.ScalarSchemaType{
+        NamePos: 99,
+        Name:    "BOOL",
+      },
+      Hidden: -1,
+    },
+    &ast.ColumnDef{
+      Null: -1,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 109,
+        NameEnd: 118,
+        Name:    "PRIMARY",
+      },
+      Type: &ast.ScalarSchemaType{
+        NamePos: 119,
+        Name:    "BOOL",
+      },
+      Hidden: -1,
+    },
+    &ast.ColumnDef{
+      Null: -1,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 129,
+        NameEnd: 138,
+        Name:    "SYNONYM",
+      },
+      Type: &ast.ScalarSchemaType{
+        NamePos: 139,
+        Name:    "BOOL",
+      },
+      Hidden: -1,
+    },
+  },
+  PrimaryKeys: []*ast.IndexKey{
+    &ast.IndexKey{
+      DirPos: -1,
+      Lparen: -1,
+      Rparen: -1,
+      Name:   &ast.Ident{
+        NamePos: 159,
+        NameEnd: 161,
+        Name:    "Id",
+      },
+    },
+  },
+}
+
+--- SQL
+CREATE TABLE Probe (
+  Id INT64 NOT NULL,
+  CONSTRAINT BOOL,
+  FOREIGN BOOL,
+  CHECK BOOL,
+  PRIMARY BOOL,
+  SYNONYM BOOL
+) PRIMARY KEY (Id)
