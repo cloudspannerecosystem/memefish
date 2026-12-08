@@ -1,0 +1,173 @@
+--- !bad_create_table_constraint_unique.sql
+CREATE TABLE Probe (
+    Id INT64 NOT NULL,
+    CONSTRAINT Positive UNIQUE (Id)
+) PRIMARY KEY (Id)
+--- Error
+syntax error: testdata/inputs/ddl/!bad_create_table_constraint_unique.sql:3:25: expected token: ), but: <ident>
+  3|      CONSTRAINT Positive UNIQUE (Id)
+   |                          ^~~~~~
+
+
+--- AST
+&ast.BadDDL{
+  BadNode: &ast.BadNode{
+    NodeEnd: 98,
+    Tokens:  []*token.Token{
+      &token.Token{
+        Kind: "CREATE",
+        Raw:  "CREATE",
+        End:  6,
+      },
+      &token.Token{
+        Kind:     "<ident>",
+        Space:    " ",
+        Raw:      "TABLE",
+        AsString: "TABLE",
+        Pos:      7,
+        End:      12,
+      },
+      &token.Token{
+        Kind:     "<ident>",
+        Space:    " ",
+        Raw:      "Probe",
+        AsString: "Probe",
+        Pos:      13,
+        End:      18,
+      },
+      &token.Token{
+        Kind:  "(",
+        Space: " ",
+        Raw:   "(",
+        Pos:   19,
+        End:   20,
+      },
+      &token.Token{
+        Kind:     "<ident>",
+        Space:    "\n    ",
+        Raw:      "Id",
+        AsString: "Id",
+        Pos:      25,
+        End:      27,
+      },
+      &token.Token{
+        Kind:     "<ident>",
+        Space:    " ",
+        Raw:      "INT64",
+        AsString: "INT64",
+        Pos:      28,
+        End:      33,
+      },
+      &token.Token{
+        Kind:  "NOT",
+        Space: " ",
+        Raw:   "NOT",
+        Pos:   34,
+        End:   37,
+      },
+      &token.Token{
+        Kind:  "NULL",
+        Space: " ",
+        Raw:   "NULL",
+        Pos:   38,
+        End:   42,
+      },
+      &token.Token{
+        Kind: ",",
+        Raw:  ",",
+        Pos:  42,
+        End:  43,
+      },
+      &token.Token{
+        Kind:     "<ident>",
+        Space:    "\n    ",
+        Raw:      "CONSTRAINT",
+        AsString: "CONSTRAINT",
+        Pos:      48,
+        End:      58,
+      },
+      &token.Token{
+        Kind:     "<ident>",
+        Space:    " ",
+        Raw:      "Positive",
+        AsString: "Positive",
+        Pos:      59,
+        End:      67,
+      },
+      &token.Token{
+        Kind:     "<ident>",
+        Space:    " ",
+        Raw:      "UNIQUE",
+        AsString: "UNIQUE",
+        Pos:      68,
+        End:      74,
+      },
+      &token.Token{
+        Kind:  "(",
+        Space: " ",
+        Raw:   "(",
+        Pos:   75,
+        End:   76,
+      },
+      &token.Token{
+        Kind:     "<ident>",
+        Raw:      "Id",
+        AsString: "Id",
+        Pos:      76,
+        End:      78,
+      },
+      &token.Token{
+        Kind: ")",
+        Raw:  ")",
+        Pos:  78,
+        End:  79,
+      },
+      &token.Token{
+        Kind:  ")",
+        Space: "\n",
+        Raw:   ")",
+        Pos:   80,
+        End:   81,
+      },
+      &token.Token{
+        Kind:     "<ident>",
+        Space:    " ",
+        Raw:      "PRIMARY",
+        AsString: "PRIMARY",
+        Pos:      82,
+        End:      89,
+      },
+      &token.Token{
+        Kind:     "<ident>",
+        Space:    " ",
+        Raw:      "KEY",
+        AsString: "KEY",
+        Pos:      90,
+        End:      93,
+      },
+      &token.Token{
+        Kind:  "(",
+        Space: " ",
+        Raw:   "(",
+        Pos:   94,
+        End:   95,
+      },
+      &token.Token{
+        Kind:     "<ident>",
+        Raw:      "Id",
+        AsString: "Id",
+        Pos:      95,
+        End:      97,
+      },
+      &token.Token{
+        Kind: ")",
+        Raw:  ")",
+        Pos:  97,
+        End:  98,
+      },
+    },
+  },
+}
+
+--- SQL
+CREATE TABLE Probe ( Id INT64 NOT NULL, CONSTRAINT Positive UNIQUE (Id) ) PRIMARY KEY (Id)

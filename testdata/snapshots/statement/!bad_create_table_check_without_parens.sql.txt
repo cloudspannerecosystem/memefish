@@ -1,0 +1,160 @@
+--- !bad_create_table_check_without_parens.sql
+CREATE TABLE Probe (
+    Id INT64 NOT NULL,
+    CHECK Id > 0
+) PRIMARY KEY (Id)
+--- Error
+syntax error: testdata/inputs/ddl/!bad_create_table_check_without_parens.sql:3:14: expected token: ), but: >
+  3|      CHECK Id > 0
+   |               ^
+
+
+--- AST
+&ast.BadDDL{
+  BadNode: &ast.BadNode{
+    NodeEnd: 79,
+    Tokens:  []*token.Token{
+      &token.Token{
+        Kind: "CREATE",
+        Raw:  "CREATE",
+        End:  6,
+      },
+      &token.Token{
+        Kind:     "<ident>",
+        Space:    " ",
+        Raw:      "TABLE",
+        AsString: "TABLE",
+        Pos:      7,
+        End:      12,
+      },
+      &token.Token{
+        Kind:     "<ident>",
+        Space:    " ",
+        Raw:      "Probe",
+        AsString: "Probe",
+        Pos:      13,
+        End:      18,
+      },
+      &token.Token{
+        Kind:  "(",
+        Space: " ",
+        Raw:   "(",
+        Pos:   19,
+        End:   20,
+      },
+      &token.Token{
+        Kind:     "<ident>",
+        Space:    "\n    ",
+        Raw:      "Id",
+        AsString: "Id",
+        Pos:      25,
+        End:      27,
+      },
+      &token.Token{
+        Kind:     "<ident>",
+        Space:    " ",
+        Raw:      "INT64",
+        AsString: "INT64",
+        Pos:      28,
+        End:      33,
+      },
+      &token.Token{
+        Kind:  "NOT",
+        Space: " ",
+        Raw:   "NOT",
+        Pos:   34,
+        End:   37,
+      },
+      &token.Token{
+        Kind:  "NULL",
+        Space: " ",
+        Raw:   "NULL",
+        Pos:   38,
+        End:   42,
+      },
+      &token.Token{
+        Kind: ",",
+        Raw:  ",",
+        Pos:  42,
+        End:  43,
+      },
+      &token.Token{
+        Kind:     "<ident>",
+        Space:    "\n    ",
+        Raw:      "CHECK",
+        AsString: "CHECK",
+        Pos:      48,
+        End:      53,
+      },
+      &token.Token{
+        Kind:     "<ident>",
+        Space:    " ",
+        Raw:      "Id",
+        AsString: "Id",
+        Pos:      54,
+        End:      56,
+      },
+      &token.Token{
+        Kind:  ">",
+        Space: " ",
+        Raw:   ">",
+        Pos:   57,
+        End:   58,
+      },
+      &token.Token{
+        Kind:  "<int>",
+        Space: " ",
+        Raw:   "0",
+        Base:  10,
+        Pos:   59,
+        End:   60,
+      },
+      &token.Token{
+        Kind:  ")",
+        Space: "\n",
+        Raw:   ")",
+        Pos:   61,
+        End:   62,
+      },
+      &token.Token{
+        Kind:     "<ident>",
+        Space:    " ",
+        Raw:      "PRIMARY",
+        AsString: "PRIMARY",
+        Pos:      63,
+        End:      70,
+      },
+      &token.Token{
+        Kind:     "<ident>",
+        Space:    " ",
+        Raw:      "KEY",
+        AsString: "KEY",
+        Pos:      71,
+        End:      74,
+      },
+      &token.Token{
+        Kind:  "(",
+        Space: " ",
+        Raw:   "(",
+        Pos:   75,
+        End:   76,
+      },
+      &token.Token{
+        Kind:     "<ident>",
+        Raw:      "Id",
+        AsString: "Id",
+        Pos:      76,
+        End:      78,
+      },
+      &token.Token{
+        Kind: ")",
+        Raw:  ")",
+        Pos:  78,
+        End:  79,
+      },
+    },
+  },
+}
+
+--- SQL
+CREATE TABLE Probe ( Id INT64 NOT NULL, CHECK Id > 0 ) PRIMARY KEY (Id)
