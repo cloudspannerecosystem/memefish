@@ -1,0 +1,59 @@
+--- create_search_index_unnest_key.sql
+CREATE SEARCH INDEX AlbumsByTrack ON Albums(Tokens)
+UNNEST(Tracks) AS Track
+PARTITION BY Track
+
+--- AST
+&ast.CreateSearchIndex{
+  Name: &ast.Path{
+    Idents: []*ast.Ident{
+      &ast.Ident{
+        NamePos: 20,
+        NameEnd: 33,
+        Name:    "AlbumsByTrack",
+      },
+    },
+  },
+  TableName: &ast.Path{
+    Idents: []*ast.Ident{
+      &ast.Ident{
+        NamePos: 37,
+        NameEnd: 43,
+        Name:    "Albums",
+      },
+    },
+  },
+  TokenListPart: []*ast.Ident{
+    &ast.Ident{
+      NamePos: 44,
+      NameEnd: 50,
+      Name:    "Tokens",
+    },
+  },
+  Rparen:     50,
+  UnnestKeys: []*ast.SearchIndexUnnest{
+    &ast.SearchIndexUnnest{
+      Unnest: 52,
+      Column: &ast.Ident{
+        NamePos: 59,
+        NameEnd: 65,
+        Name:    "Tracks",
+      },
+      Alias: &ast.Ident{
+        NamePos: 70,
+        NameEnd: 75,
+        Name:    "Track",
+      },
+    },
+  },
+  PartitionColumns: []*ast.Ident{
+    &ast.Ident{
+      NamePos: 89,
+      NameEnd: 94,
+      Name:    "Track",
+    },
+  },
+}
+
+--- SQL
+CREATE SEARCH INDEX AlbumsByTrack ON Albums(Tokens) UNNEST(Tracks) AS Track PARTITION BY Track

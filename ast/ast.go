@@ -4271,6 +4271,7 @@ type ArraySchemaType struct {
 //	CREATE SEARCH INDEX {{.Name | sql}}
 //	ON {{.TableName | sql}}
 //	({{.TokenListPart | sqlJoin ", "}})
+//	{{.UnnestKeys | sqlJoin ", "}}
 //	{{.Storing | sqlOpt}}
 //	{{if .PartitionColumns}}PARTITION BY {{.PartitionColumns  | sqlJoin ", "}}{{end}}
 //	{{.OrderBy | sqlOpt}}
@@ -4279,20 +4280,33 @@ type ArraySchemaType struct {
 //	{{.Options | sqlOpt}}
 type CreateSearchIndex struct {
 	// pos = Create
-	// end = (Options ?? Interleave ?? Where ?? OrderBy ?? PartitionColumns[$] ?? Storing).end || Rparen + 1
+	// end = (Options ?? Interleave ?? Where ?? OrderBy ?? PartitionColumns[$] ?? Storing ?? UnnestKeys[$]).end || Rparen + 1
 
 	Create token.Pos
 
 	Name             *Path
 	TableName        *Path
 	TokenListPart    []*Ident
-	Rparen           token.Pos     // position of ")" after TokenListPart
+	Rparen           token.Pos // position of ")" after TokenListPart
+	UnnestKeys       []*SearchIndexUnnest
 	Storing          *Storing      // optional
 	PartitionColumns []*Ident      // optional
 	OrderBy          *OrderBy      // optional
 	Where            *Where        // optional
 	Interleave       *InterleaveIn // optional
 	Options          *Options      // optional
+}
+
+// SearchIndexUnnest is an UNNEST key in CREATE SEARCH INDEX.
+//
+//	UNNEST({{.Column | sql}}) AS {{.Alias | sql}}
+type SearchIndexUnnest struct {
+	// pos = Unnest
+	// end = Alias.end
+
+	Unnest token.Pos // position of "UNNEST"
+	Column *Ident
+	Alias  *Ident
 }
 
 // DropSearchIndex represents DROP SEARCH INDEX statement.

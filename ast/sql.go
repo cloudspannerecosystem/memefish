@@ -1491,12 +1491,17 @@ func (a *ArraySchemaType) SQL() string {
 func (c *CreateSearchIndex) SQL() string {
 	return "CREATE SEARCH INDEX " + c.Name.SQL() + " ON " + c.TableName.SQL() +
 		"(" + sqlJoin(c.TokenListPart, ", ") + ")" +
+		strOpt(len(c.UnnestKeys) > 0, " "+sqlJoin(c.UnnestKeys, ", ")) +
 		sqlOpt(" ", c.Storing, "") +
 		strOpt(len(c.PartitionColumns) > 0, " PARTITION BY "+sqlJoin(c.PartitionColumns, ", ")) +
 		sqlOpt(" ", c.OrderBy, "") +
 		sqlOpt(" ", c.Where, "") +
 		sqlOpt("", c.Interleave, "") +
 		sqlOpt(" ", c.Options, "")
+}
+
+func (u *SearchIndexUnnest) SQL() string {
+	return "UNNEST(" + u.Column.SQL() + ") AS " + u.Alias.SQL()
 }
 
 func (d *DropSearchIndex) SQL() string {
