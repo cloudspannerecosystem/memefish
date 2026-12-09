@@ -1,0 +1,75 @@
+--- create_search_index_partition_interleave.sql
+CREATE SEARCH INDEX AlbumsIndex ON Albums(TitleTokens)
+PARTITION BY SingerId, Interleave,
+INTERLEAVE IN Singers
+OPTIONS (sort_order_sharding = true)
+
+--- AST
+&ast.CreateSearchIndex{
+  Name: &ast.Path{
+    Idents: []*ast.Ident{
+      &ast.Ident{
+        NamePos: 20,
+        NameEnd: 31,
+        Name:    "AlbumsIndex",
+      },
+    },
+  },
+  TableName: &ast.Path{
+    Idents: []*ast.Ident{
+      &ast.Ident{
+        NamePos: 35,
+        NameEnd: 41,
+        Name:    "Albums",
+      },
+    },
+  },
+  TokenListPart: []*ast.Ident{
+    &ast.Ident{
+      NamePos: 42,
+      NameEnd: 53,
+      Name:    "TitleTokens",
+    },
+  },
+  Rparen:           53,
+  PartitionColumns: []*ast.Ident{
+    &ast.Ident{
+      NamePos: 68,
+      NameEnd: 76,
+      Name:    "SingerId",
+    },
+    &ast.Ident{
+      NamePos: 78,
+      NameEnd: 88,
+      Name:    "Interleave",
+    },
+  },
+  Interleave: &ast.InterleaveIn{
+    Comma:     88,
+    TableName: &ast.Ident{
+      NamePos: 104,
+      NameEnd: 111,
+      Name:    "Singers",
+    },
+  },
+  Options: &ast.Options{
+    Options: 112,
+    Rparen:  147,
+    Records: []*ast.OptionsDef{
+      &ast.OptionsDef{
+        Name: &ast.Ident{
+          NamePos: 121,
+          NameEnd: 140,
+          Name:    "sort_order_sharding",
+        },
+        Value: &ast.BoolLiteral{
+          ValuePos: 143,
+          Value:    true,
+        },
+      },
+    },
+  },
+}
+
+--- SQL
+CREATE SEARCH INDEX AlbumsIndex ON Albums(TitleTokens) PARTITION BY SingerId, Interleave, INTERLEAVE IN Singers OPTIONS (sort_order_sharding = true)

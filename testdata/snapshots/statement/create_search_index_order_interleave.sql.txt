@@ -1,0 +1,85 @@
+--- create_search_index_order_interleave.sql
+CREATE SEARCH INDEX AlbumsIndex ON Albums(TitleTokens)
+PARTITION BY SingerId
+ORDER BY Seq DESC,
+INTERLEAVE IN Singers
+OPTIONS (sort_order_sharding = true)
+
+--- AST
+&ast.CreateSearchIndex{
+  Name: &ast.Path{
+    Idents: []*ast.Ident{
+      &ast.Ident{
+        NamePos: 20,
+        NameEnd: 31,
+        Name:    "AlbumsIndex",
+      },
+    },
+  },
+  TableName: &ast.Path{
+    Idents: []*ast.Ident{
+      &ast.Ident{
+        NamePos: 35,
+        NameEnd: 41,
+        Name:    "Albums",
+      },
+    },
+  },
+  TokenListPart: []*ast.Ident{
+    &ast.Ident{
+      NamePos: 42,
+      NameEnd: 53,
+      Name:    "TitleTokens",
+    },
+  },
+  Rparen:           53,
+  PartitionColumns: []*ast.Ident{
+    &ast.Ident{
+      NamePos: 68,
+      NameEnd: 76,
+      Name:    "SingerId",
+    },
+  },
+  OrderBy: &ast.OrderBy{
+    Order: 77,
+    Items: []*ast.OrderByItem{
+      &ast.OrderByItem{
+        DirPos: 90,
+        Expr:   &ast.Ident{
+          NamePos: 86,
+          NameEnd: 89,
+          Name:    "Seq",
+        },
+        Dir: "DESC",
+      },
+    },
+  },
+  Interleave: &ast.InterleaveIn{
+    Comma:     94,
+    TableName: &ast.Ident{
+      NamePos: 110,
+      NameEnd: 117,
+      Name:    "Singers",
+    },
+  },
+  Options: &ast.Options{
+    Options: 118,
+    Rparen:  153,
+    Records: []*ast.OptionsDef{
+      &ast.OptionsDef{
+        Name: &ast.Ident{
+          NamePos: 127,
+          NameEnd: 146,
+          Name:    "sort_order_sharding",
+        },
+        Value: &ast.BoolLiteral{
+          ValuePos: 149,
+          Value:    true,
+        },
+      },
+    },
+  },
+}
+
+--- SQL
+CREATE SEARCH INDEX AlbumsIndex ON Albums(TitleTokens) PARTITION BY SingerId ORDER BY Seq DESC, INTERLEAVE IN Singers OPTIONS (sort_order_sharding = true)
