@@ -1,0 +1,26 @@
+--- alter_search_index_drop_column.sql
+ALTER SEARCH INDEX AlbumsIndex DROP COLUMN BodyTokens
+
+--- AST
+&ast.AlterSearchIndex{
+  Name: &ast.Path{
+    Idents: []*ast.Ident{
+      &ast.Ident{
+        NamePos: 19,
+        NameEnd: 30,
+        Name:    "AlbumsIndex",
+      },
+    },
+  },
+  IndexAlteration: &ast.DropSearchIndexColumn{
+    Drop: 31,
+    Name: &ast.Ident{
+      NamePos: 43,
+      NameEnd: 53,
+      Name:    "BodyTokens",
+    },
+  },
+}
+
+--- SQL
+ALTER SEARCH INDEX AlbumsIndex DROP COLUMN BodyTokens
