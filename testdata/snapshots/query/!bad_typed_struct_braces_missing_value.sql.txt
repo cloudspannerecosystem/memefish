@@ -1,0 +1,73 @@
+--- !bad_typed_struct_braces_missing_value.sql
+SELECT (STRUCT<n INT64>{n:}).n
+
+--- Error
+syntax error: testdata/inputs/query/!bad_typed_struct_braces_missing_value.sql:1:27: unexpected token: }
+  1|  SELECT (STRUCT<n INT64>{n:}).n
+   |                            ^
+
+
+--- AST
+&ast.QueryStatement{
+  Query: &ast.Select{
+    Results: []ast.SelectItem{
+      &ast.ExprSelectItem{
+        Expr: &ast.SelectorExpr{
+          Expr: &ast.ParenExpr{
+            Lparen: 7,
+            Rparen: 27,
+            Expr:   &ast.BracedStructLiteral{
+              Type: &ast.StructType{
+                Struct: 8,
+                Gt:     22,
+                Fields: []*ast.StructField{
+                  &ast.StructField{
+                    Ident: &ast.Ident{
+                      NamePos: 15,
+                      NameEnd: 16,
+                      Name:    "n",
+                    },
+                    Type: &ast.SimpleType{
+                      NamePos: 17,
+                      Name:    "INT64",
+                    },
+                  },
+                },
+              },
+              Body: &ast.BracedConstructor{
+                Lbrace: 23,
+                Rbrace: 26,
+                Fields: []*ast.BracedConstructorField{
+                  &ast.BracedConstructorField{
+                    Name: &ast.Ident{
+                      NamePos: 24,
+                      NameEnd: 25,
+                      Name:    "n",
+                    },
+                    Value: &ast.BracedConstructorFieldValueExpr{
+                      Colon: 25,
+                      Expr:  &ast.BadExpr{
+                        BadNode: &ast.BadNode{
+                          NodePos: 26,
+                          NodeEnd: 26,
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          Ident: &ast.Ident{
+            NamePos: 29,
+            NameEnd: 30,
+            Name:    "n",
+          },
+        },
+      },
+    },
+  },
+}
+
+--- SQL
+SELECT (STRUCT<n INT64> {n: }).n

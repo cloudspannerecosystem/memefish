@@ -248,6 +248,7 @@ func (ArrayLiteral) isExpr()          {}
 func (TupleStructLiteral) isExpr()    {}
 func (TypelessStructLiteral) isExpr() {}
 func (TypedStructLiteral) isExpr()    {}
+func (BracedStructLiteral) isExpr()   {}
 func (NullLiteral) isExpr()           {}
 func (BoolLiteral) isExpr()           {}
 func (IntLiteral) isExpr()            {}
@@ -2154,6 +2155,17 @@ type TypedStructLiteral struct {
 	Values []Expr
 }
 
+// BracedStructLiteral represents a typed STRUCT constructed with named fields in braces.
+//
+//	{{.Type | sql}} {{.Body | sql}}
+type BracedStructLiteral struct {
+	// pos = Type.pos
+	// end = Body.end
+
+	Type *StructType
+	Body *BracedConstructor
+}
+
 // TypelessStructLiteral is typeless struct literal node.
 //
 //	STRUCT({{.Values | sqlJoin ","}})
@@ -2360,8 +2372,8 @@ type BracedNewConstructor struct {
 	Body *BracedConstructor
 }
 
-// BracedConstructor represents a single map constructor which is used in BracedNewConstructor.
-// Actually, it is a top level Expr in syntax, but it is not permitted semantically in other place.
+// BracedConstructor represents a braced field list used in struct and proto construction.
+// It is also an expression where the surrounding context supplies the type.
 //
 //	{{"{"}}{{.Fields | sqlJoin ", "}}{{"}"}}
 type BracedConstructor struct {

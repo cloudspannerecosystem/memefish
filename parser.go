@@ -2835,8 +2835,14 @@ func (p *Parser) parseStructLiteral() ast.Expr {
 	return p.parseTypelessStructLiteral(pos)
 }
 
-func (p *Parser) parseTypedStructLiteral(pos token.Pos) *ast.TypedStructLiteral {
-	fields, _ := p.parseStructTypeFields()
+func (p *Parser) parseTypedStructLiteral(pos token.Pos) ast.Expr {
+	fields, gt := p.parseStructTypeFields()
+	if p.Token.Kind == "{" {
+		return &ast.BracedStructLiteral{
+			Type: &ast.StructType{Struct: pos, Gt: gt, Fields: fields},
+			Body: p.parseBracedConstructor(),
+		}
+	}
 
 	p.expect("(")
 	var values []ast.Expr

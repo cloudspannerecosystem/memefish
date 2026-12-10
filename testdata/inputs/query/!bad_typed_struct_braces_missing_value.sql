@@ -1,0 +1,1 @@
+SELECT (STRUCT<n INT64>{n:}).n
