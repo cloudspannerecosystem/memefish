@@ -950,7 +950,7 @@ func (d *DropView) SQL() string {
 }
 
 func (c *ColumnDef) SQL() string {
-	return c.Name.SQL() + " " + c.Type.SQL() +
+	return c.Name.SQL() + " " + columnTypeSQL(c.Type) +
 		strOpt(c.NotNull, " NOT NULL") +
 		sqlOpt(" ", c.DefaultSemantics, "") +
 		sqlOpt(" ", c.PlacementKey, "") +
@@ -1072,7 +1072,7 @@ func (a *AlterColumn) SQL() string {
 }
 
 func (a *AlterColumnType) SQL() string {
-	return a.Type.SQL() +
+	return columnTypeSQL(a.Type) +
 		strOpt(a.NotNull, " NOT NULL") +
 		sqlOpt(" ", a.DefaultExpr, "") +
 		sqlOpt(" ", a.GeneratedExpr, "")
@@ -1327,7 +1327,7 @@ func (d *DropFunction) SQL() string {
 }
 
 func (c *CreateModelColumn) SQL() string {
-	return c.Name.SQL() + " " + c.DataType.SQL() + sqlOpt(" ", c.Options, "")
+	return c.Name.SQL() + " " + columnTypeSQL(c.DataType) + sqlOpt(" ", c.Options, "")
 }
 
 func (c *CreateModelInputOutput) SQL() string {
@@ -1479,7 +1479,29 @@ func (s *SizedSchemaType) SQL() string {
 }
 
 func (a *ArraySchemaType) SQL() string {
-	return "ARRAY<" + a.Item.SQL() + ">" + strOpt(len(a.NamedArgs) > 0, "("+sqlJoin(a.NamedArgs, ", ")+")")
+	return a.sqlWithItem(a.Item.SQL())
+}
+
+func (a *ArraySchemaType) sqlWithItem(itemSQL string) string {
+	return "ARRAY<" + itemSQL + ">" + strOpt(len(a.NamedArgs) > 0, "("+sqlJoin(a.NamedArgs, ", ")+")")
+}
+
+// Column DDL needs quotes where a built-in type name would otherwise be
+// consumed instead of the named type. Leave casts and function types alone.
+func columnTypeSQL(t SchemaType) string {
+	switch t := t.(type) {
+	case *NamedType:
+		if len(t.Path) > 0 {
+			name := t.Path[0].Name
+			switch strings.ToUpper(name) {
+			case "BOOL", "BYTES", "DATE", "FLOAT32", "FLOAT64", "INT64", "JSON", "NUMERIC", "STRING", "TIMESTAMP", "TOKENLIST":
+				return "`" + name + "`" + strOpt(len(t.Path) > 1, "."+sqlJoin(t.Path[1:], "."))
+			}
+		}
+	case *ArraySchemaType:
+		return t.sqlWithItem(columnTypeSQL(t.Item))
+	}
+	return t.SQL()
 }
 
 // ================================================================================
