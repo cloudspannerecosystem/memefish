@@ -1,0 +1,271 @@
+--- select_as_value_named_type.sql
+SELECT
+  (SELECT AS `Value` 1 AS n) AS named,
+  (SELECT AS value.Box 1 AS n) AS qualified,
+  (SELECT AS `value`.Box 1 AS n) AS quoted_prefix,
+  (SELECT AS VALUE 1 AS n) AS scalar,
+  (SELECT 1 AS n |> SELECT AS `Value` n) AS pipe_named
+
+--- AST
+&ast.QueryStatement{
+  Query: &ast.Select{
+    Results: []ast.SelectItem{
+      &ast.Alias{
+        Expr: &ast.ScalarSubQuery{
+          Lparen: 9,
+          Rparen: 34,
+          Query:  &ast.Select{
+            Select: 10,
+            As:     &ast.AsTypeName{
+              As:       17,
+              TypeName: &ast.NamedType{
+                Path: []*ast.Ident{
+                  &ast.Ident{
+                    NamePos: 20,
+                    NameEnd: 27,
+                    Name:    "Value",
+                  },
+                },
+              },
+            },
+            Results: []ast.SelectItem{
+              &ast.Alias{
+                Expr: &ast.IntLiteral{
+                  ValuePos: 28,
+                  ValueEnd: 29,
+                  Base:     10,
+                  Value:    "1",
+                },
+                As: &ast.AsAlias{
+                  As:    30,
+                  Alias: &ast.Ident{
+                    NamePos: 33,
+                    NameEnd: 34,
+                    Name:    "n",
+                  },
+                },
+              },
+            },
+          },
+        },
+        As: &ast.AsAlias{
+          As:    36,
+          Alias: &ast.Ident{
+            NamePos: 39,
+            NameEnd: 44,
+            Name:    "named",
+          },
+        },
+      },
+      &ast.Alias{
+        Expr: &ast.ScalarSubQuery{
+          Lparen: 48,
+          Rparen: 75,
+          Query:  &ast.Select{
+            Select: 49,
+            As:     &ast.AsTypeName{
+              As:       56,
+              TypeName: &ast.NamedType{
+                Path: []*ast.Ident{
+                  &ast.Ident{
+                    NamePos: 59,
+                    NameEnd: 64,
+                    Name:    "value",
+                  },
+                  &ast.Ident{
+                    NamePos: 65,
+                    NameEnd: 68,
+                    Name:    "Box",
+                  },
+                },
+              },
+            },
+            Results: []ast.SelectItem{
+              &ast.Alias{
+                Expr: &ast.IntLiteral{
+                  ValuePos: 69,
+                  ValueEnd: 70,
+                  Base:     10,
+                  Value:    "1",
+                },
+                As: &ast.AsAlias{
+                  As:    71,
+                  Alias: &ast.Ident{
+                    NamePos: 74,
+                    NameEnd: 75,
+                    Name:    "n",
+                  },
+                },
+              },
+            },
+          },
+        },
+        As: &ast.AsAlias{
+          As:    77,
+          Alias: &ast.Ident{
+            NamePos: 80,
+            NameEnd: 89,
+            Name:    "qualified",
+          },
+        },
+      },
+      &ast.Alias{
+        Expr: &ast.ScalarSubQuery{
+          Lparen: 93,
+          Rparen: 122,
+          Query:  &ast.Select{
+            Select: 94,
+            As:     &ast.AsTypeName{
+              As:       101,
+              TypeName: &ast.NamedType{
+                Path: []*ast.Ident{
+                  &ast.Ident{
+                    NamePos: 104,
+                    NameEnd: 111,
+                    Name:    "value",
+                  },
+                  &ast.Ident{
+                    NamePos: 112,
+                    NameEnd: 115,
+                    Name:    "Box",
+                  },
+                },
+              },
+            },
+            Results: []ast.SelectItem{
+              &ast.Alias{
+                Expr: &ast.IntLiteral{
+                  ValuePos: 116,
+                  ValueEnd: 117,
+                  Base:     10,
+                  Value:    "1",
+                },
+                As: &ast.AsAlias{
+                  As:    118,
+                  Alias: &ast.Ident{
+                    NamePos: 121,
+                    NameEnd: 122,
+                    Name:    "n",
+                  },
+                },
+              },
+            },
+          },
+        },
+        As: &ast.AsAlias{
+          As:    124,
+          Alias: &ast.Ident{
+            NamePos: 127,
+            NameEnd: 140,
+            Name:    "quoted_prefix",
+          },
+        },
+      },
+      &ast.Alias{
+        Expr: &ast.ScalarSubQuery{
+          Lparen: 144,
+          Rparen: 167,
+          Query:  &ast.Select{
+            Select: 145,
+            As:     &ast.AsValue{
+              As:    152,
+              Value: 155,
+            },
+            Results: []ast.SelectItem{
+              &ast.Alias{
+                Expr: &ast.IntLiteral{
+                  ValuePos: 161,
+                  ValueEnd: 162,
+                  Base:     10,
+                  Value:    "1",
+                },
+                As: &ast.AsAlias{
+                  As:    163,
+                  Alias: &ast.Ident{
+                    NamePos: 166,
+                    NameEnd: 167,
+                    Name:    "n",
+                  },
+                },
+              },
+            },
+          },
+        },
+        As: &ast.AsAlias{
+          As:    169,
+          Alias: &ast.Ident{
+            NamePos: 172,
+            NameEnd: 178,
+            Name:    "scalar",
+          },
+        },
+      },
+      &ast.Alias{
+        Expr: &ast.ScalarSubQuery{
+          Lparen: 182,
+          Rparen: 219,
+          Query:  &ast.Query{
+            Query: &ast.Select{
+              Select:  183,
+              Results: []ast.SelectItem{
+                &ast.Alias{
+                  Expr: &ast.IntLiteral{
+                    ValuePos: 190,
+                    ValueEnd: 191,
+                    Base:     10,
+                    Value:    "1",
+                  },
+                  As: &ast.AsAlias{
+                    As:    192,
+                    Alias: &ast.Ident{
+                      NamePos: 195,
+                      NameEnd: 196,
+                      Name:    "n",
+                    },
+                  },
+                },
+              },
+            },
+            PipeOperators: []ast.PipeOperator{
+              &ast.PipeSelect{
+                Pipe: 197,
+                As:   &ast.AsTypeName{
+                  As:       207,
+                  TypeName: &ast.NamedType{
+                    Path: []*ast.Ident{
+                      &ast.Ident{
+                        NamePos: 210,
+                        NameEnd: 217,
+                        Name:    "Value",
+                      },
+                    },
+                  },
+                },
+                Results: []ast.SelectItem{
+                  &ast.ExprSelectItem{
+                    Expr: &ast.Ident{
+                      NamePos: 218,
+                      NameEnd: 219,
+                      Name:    "n",
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        As: &ast.AsAlias{
+          As:    221,
+          Alias: &ast.Ident{
+            NamePos: 224,
+            NameEnd: 234,
+            Name:    "pipe_named",
+          },
+        },
+      },
+    },
+  },
+}
+
+--- SQL
+SELECT (SELECT AS `Value` 1 AS n) AS named, (SELECT AS value.Box 1 AS n) AS qualified, (SELECT AS value.Box 1 AS n) AS quoted_prefix, (SELECT AS VALUE 1 AS n) AS scalar, (SELECT 1 AS n |> SELECT AS `Value` n) AS pipe_named
