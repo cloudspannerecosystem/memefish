@@ -64,4 +64,4 @@ update-mod:
 install-dep: bin/golangci-lint
 
 bin/golangci-lint:
-	GOBIN=$(CURDIR)/bin go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.13.2
+	GOBIN=$(CURDIR)/bin go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
