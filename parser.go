@@ -1020,7 +1020,12 @@ func (p *Parser) parseAllOrDistinct() ast.AllOrDistinct {
 
 	return p.tryParseAllOrDistinct()
 }
+
 func (p *Parser) tryParseOrderBy() *ast.OrderBy {
+	return p.tryParseOrderByUntil(nil)
+}
+
+func (p *Parser) tryParseOrderByUntil(stop func() bool) *ast.OrderBy {
 	if p.Token.Kind != "ORDER" {
 		return nil
 	}
@@ -1028,7 +1033,7 @@ func (p *Parser) tryParseOrderBy() *ast.OrderBy {
 	pos := p.expect("ORDER").Pos
 	p.expect("BY")
 
-	items := parseCommaSeparatedList(p, p.parseOrderByItem)
+	items := parseCommaSeparatedListUntil(p, p.parseOrderByItem, stop)
 
 	return &ast.OrderBy{
 		Order: pos,
@@ -4437,10 +4442,10 @@ func (p *Parser) parseCreateSearchIndex(pos token.Pos) *ast.CreateSearchIndex {
 	if p.Token.Kind == "PARTITION" {
 		p.nextToken()
 		p.expect("BY")
-		partitionColumns = parseCommaSeparatedList(p, p.parseIdent)
+		partitionColumns = parseCommaSeparatedListUntil(p, p.parseIdent, p.lookaheadSearchIndexInterleave)
 	}
 
-	orderBy := p.tryParseOrderBy()
+	orderBy := p.tryParseOrderByUntil(p.lookaheadSearchIndexInterleave)
 	where := p.tryParseWhere()
 	interleave := p.tryParseInterleaveIn()
 
@@ -4835,6 +4840,18 @@ func (p *Parser) tryParseStoring() *ast.Storing {
 		Rparen:  rparen,
 		Columns: columns,
 	}
+}
+
+// lookaheadSearchIndexInterleave reports whether the current comma starts an INTERLEAVE IN clause.
+func (p *Parser) lookaheadSearchIndexInterleave() bool {
+	lexer := p.cloneLexer()
+	lexer.nextToken(false)
+	if !lexer.Token.IsKeywordLike("INTERLEAVE") {
+		return false
+	}
+
+	lexer.nextToken(false)
+	return lexer.Token.Kind == "IN"
 }
 
 func (p *Parser) tryParseInterleaveIn() *ast.InterleaveIn {
@@ -8254,8 +8271,13 @@ func (p *Parser) parseGQLReturnItem() *ast.GQLReturnItem {
 //
 // TODO: create a linter for this.
 func parseCommaSeparatedList[T ast.Node](p *Parser, doParse func() T) []T {
+	return parseCommaSeparatedListUntil(p, doParse, nil)
+}
+
+// parseCommaSeparatedListUntil checks stop before consuming each comma.
+func parseCommaSeparatedListUntil[T ast.Node](p *Parser, doParse func() T, stop func() bool) []T {
 	nodes := []T{doParse()}
-	for p.Token.Kind == "," {
+	for p.Token.Kind == "," && (stop == nil || !stop()) {
 		p.nextToken()
 		nodes = append(nodes, doParse())
 	}
