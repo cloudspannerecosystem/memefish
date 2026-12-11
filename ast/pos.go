@@ -339,7 +339,7 @@ func (p *PipeSetOperation) Pos() token.Pos {
 }
 
 func (p *PipeSetOperation) End() token.Pos {
-	return nodeEnd(nodeSliceLast(p.Queries))
+	return posChoice(posAdd(p.TrailingComma, 1), nodeEnd(nodeSliceLast(p.Queries)))
 }
 
 func (p *PipeSet) Pos() token.Pos {

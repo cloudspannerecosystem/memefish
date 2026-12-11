@@ -49,6 +49,7 @@ FROM UNNEST([1, 2, 2]) AS number
     PipeOperators: []ast.PipeOperator{
       &ast.PipeSetOperation{
         Pipe:          33,
+        TrailingComma: -1,
         Op:            "INTERSECT",
         AllOrDistinct: "ALL",
         Queries:       []*ast.SubQuery{

@@ -468,16 +468,20 @@ func (p *Parser) parsePipeSetOperation(pos token.Pos, op ast.SetOp) *ast.PipeSet
 	p.nextToken()
 	allOrDistinct := p.parseAllOrDistinct()
 	queries := []*ast.SubQuery{p.parsePipeSetOperationQuery()}
+	trailingComma := token.InvalidPos
 	for p.Token.Kind == "," {
+		comma := p.Token.Pos
 		p.nextToken()
 		// Pipe set operations permit a trailing comma after the final RHS.
 		if p.Token.Kind != "(" {
+			trailingComma = comma
 			break
 		}
 		queries = append(queries, p.parsePipeSetOperationQuery())
 	}
 	return &ast.PipeSetOperation{
 		Pipe:          pos,
+		TrailingComma: trailingComma,
 		Op:            op,
 		AllOrDistinct: allOrDistinct,
 		Queries:       queries,

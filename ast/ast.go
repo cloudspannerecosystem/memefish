@@ -1208,9 +1208,10 @@ type PipeAs struct {
 //	|> {{.Op}} {{.AllOrDistinct}} {{.Queries | sqlJoin ", "}}
 type PipeSetOperation struct {
 	// pos = Pipe
-	// end = Queries[$].end
+	// end = TrailingComma + 1 || Queries[$].end
 
-	Pipe token.Pos // position of "|>"
+	Pipe          token.Pos // position of "|>"
+	TrailingComma token.Pos // position of the optional trailing comma, omitted by SQL()
 
 	Op            SetOp
 	AllOrDistinct AllOrDistinct
