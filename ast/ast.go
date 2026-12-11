@@ -155,11 +155,12 @@ type PipeOperator interface {
 	isPipeOperator()
 }
 
-func (PipeSelect) isPipeOperator() {}
-func (PipeWhere) isPipeOperator()  {}
-func (PipeAs) isPipeOperator()     {}
-func (PipeSet) isPipeOperator()    {}
-func (PipeLimit) isPipeOperator()  {}
+func (PipeSelect) isPipeOperator()      {}
+func (PipeWhere) isPipeOperator()       {}
+func (PipeAs) isPipeOperator()          {}
+func (PipeTableSample) isPipeOperator() {}
+func (PipeSet) isPipeOperator()         {}
+func (PipeLimit) isPipeOperator()       {}
 
 // SelectItem represents expression in SELECT clause result columns list.
 type SelectItem interface {
@@ -1200,6 +1201,18 @@ type PipeAs struct {
 
 	Pipe  token.Pos // position of "|>"
 	Alias *Ident
+}
+
+// PipeTableSample is TABLESAMPLE pipe operator node.
+//
+//	|> {{.Sample | sql}}
+type PipeTableSample struct {
+	// pos = Pipe
+	// end = Sample.end
+
+	Pipe token.Pos // position of "|>"
+
+	Sample *TableSample
 }
 
 // PipeSet is SET pipe operator node.
@@ -3147,7 +3160,7 @@ type AlterTable struct {
 
 	Alter token.Pos // position of "ALTER" keyword
 
-	IfExists       bool
+	IfExists        bool
 	Name            *Path
 	TableAlteration TableAlteration
 }
