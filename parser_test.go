@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/google/go-cmp/cmp"
 	"github.com/k0kubun/pp/v3"
 	"github.com/pmezard/go-difflib/difflib"
 
@@ -46,6 +47,38 @@ func errorMessagesWithin(err error, input string, end token.Pos) []string {
 		}
 	}
 	return msgs
+}
+
+type selectAsShape struct {
+	Select   string
+	Kind     string
+	TypePath []string
+}
+
+func selectAsShapes(node ast.Node) []selectAsShape {
+	var shapes []selectAsShape
+	ast.Inspect(node, func(node ast.Node) bool {
+		var as ast.SelectAs
+		switch n := node.(type) {
+		case *ast.Select:
+			as = n.As
+		case *ast.PipeSelect:
+			as = n.As
+		}
+		if as == nil {
+			return true
+		}
+
+		shape := selectAsShape{Select: fmt.Sprintf("%T", node), Kind: fmt.Sprintf("%T", as)}
+		if named, ok := as.(*ast.AsTypeName); ok {
+			for _, ident := range named.TypeName.Path {
+				shape.TypePath = append(shape.TypePath, ident.Name)
+			}
+		}
+		shapes = append(shapes, shape)
+		return true
+	})
+	return shapes
 }
 
 type pathVisitor struct {
@@ -241,6 +274,13 @@ func testParser(t *testing.T, inputPath, snapshotPath string, parse func(p *meme
 			s2 := node1.SQL()
 			if s1 != s2 {
 				t.Errorf("%q != %q", s1, s2)
+			}
+
+			// Idempotent SQL can still turn a named type into the AS VALUE modifier.
+			if !bad && parseErr == nil {
+				if diff := cmp.Diff(selectAsShapes(node), selectAsShapes(node1)); diff != "" {
+					t.Errorf("SELECT AS changed on re-parsing the unparsed source (-before +after):\n%s", diff)
+				}
 			}
 
 			// The unparsed source can only witness errors located within the
