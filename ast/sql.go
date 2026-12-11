@@ -1507,6 +1507,14 @@ func (a *AlterSearchIndex) SQL() string {
 	return "ALTER SEARCH INDEX " + a.Name.SQL() + " " + a.IndexAlteration.SQL()
 }
 
+func (a *AddSearchIndexColumn) SQL() string {
+	return "ADD COLUMN " + a.Name.SQL()
+}
+
+func (d *DropSearchIndexColumn) SQL() string {
+	return "DROP COLUMN " + d.Name.SQL()
+}
+
 // ================================================================================
 //
 // DML

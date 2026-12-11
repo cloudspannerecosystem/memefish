@@ -575,14 +575,16 @@ func (StructType) isSchemaType()       {}
 func (NamedType) isSchemaType()        {}
 func (BadType) isSchemaType()          {}
 
-// IndexAlteration represents ALTER INDEX action.
+// IndexAlteration represents ALTER INDEX and ALTER SEARCH INDEX actions.
 type IndexAlteration interface {
 	Node
 	isIndexAlteration()
 }
 
-func (AddStoredColumn) isIndexAlteration()  {}
-func (DropStoredColumn) isIndexAlteration() {}
+func (AddStoredColumn) isIndexAlteration()       {}
+func (DropStoredColumn) isIndexAlteration()      {}
+func (AddSearchIndexColumn) isIndexAlteration()  {}
+func (DropSearchIndexColumn) isIndexAlteration() {}
 
 // VectorIndexAlteration represents ALTER VECTOR INDEX action.
 type VectorIndexAlteration interface {
@@ -4317,6 +4319,28 @@ type AlterSearchIndex struct {
 	Alter           token.Pos
 	Name            *Path
 	IndexAlteration IndexAlteration
+}
+
+// AddSearchIndexColumn is ADD COLUMN in ALTER SEARCH INDEX.
+//
+//	ADD COLUMN {{.Name | sql}}
+type AddSearchIndexColumn struct {
+	// pos = Add
+	// end = Name.end
+
+	Add  token.Pos // position of "ADD"
+	Name *Ident
+}
+
+// DropSearchIndexColumn is DROP COLUMN in ALTER SEARCH INDEX.
+//
+//	DROP COLUMN {{.Name | sql}}
+type DropSearchIndexColumn struct {
+	// pos = Drop
+	// end = Name.end
+
+	Drop token.Pos // position of "DROP"
+	Name *Ident
 }
 
 // ================================================================================

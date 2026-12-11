@@ -2142,6 +2142,22 @@ func (a *AlterSearchIndex) End() token.Pos {
 	return nodeEnd(wrapNode(a.IndexAlteration))
 }
 
+func (a *AddSearchIndexColumn) Pos() token.Pos {
+	return a.Add
+}
+
+func (a *AddSearchIndexColumn) End() token.Pos {
+	return nodeEnd(wrapNode(a.Name))
+}
+
+func (d *DropSearchIndexColumn) Pos() token.Pos {
+	return d.Drop
+}
+
+func (d *DropSearchIndexColumn) End() token.Pos {
+	return nodeEnd(wrapNode(d.Name))
+}
+
 func (c *CreatePropertyGraph) Pos() token.Pos {
 	return c.Create
 }

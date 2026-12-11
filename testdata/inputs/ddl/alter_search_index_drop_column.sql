@@ -1,0 +1,1 @@
+ALTER SEARCH INDEX AlbumsIndex DROP COLUMN BodyTokens

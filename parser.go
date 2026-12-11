@@ -4479,13 +4479,36 @@ func (p *Parser) parseAlterSearchIndex(pos token.Pos) *ast.AlterSearchIndex {
 	p.expectKeywordLike("INDEX")
 
 	name := p.parsePath()
-	alteration := p.parseIndexAlteration()
+	alteration := p.parseSearchIndexAlteration()
 
 	return &ast.AlterSearchIndex{
 		Alter:           pos,
 		Name:            name,
 		IndexAlteration: alteration,
 	}
+}
+
+func (p *Parser) parseSearchIndexAlteration() ast.IndexAlteration {
+	add := p.Token.IsKeywordLike("ADD")
+	if !add && !p.Token.IsKeywordLike("DROP") {
+		return p.parseIndexAlteration()
+	}
+
+	lexer := p.cloneLexer()
+	lexer.nextToken(false)
+	if !lexer.Token.IsKeywordLike("COLUMN") {
+		return p.parseIndexAlteration()
+	}
+
+	pos := p.Token.Pos
+	p.nextToken()
+	p.expectKeywordLike("COLUMN")
+	name := p.parseIdent()
+
+	if add {
+		return &ast.AddSearchIndexColumn{Add: pos, Name: name}
+	}
+	return &ast.DropSearchIndexColumn{Drop: pos, Name: name}
 }
 
 func (p *Parser) parseIndexAlteration() ast.IndexAlteration {
