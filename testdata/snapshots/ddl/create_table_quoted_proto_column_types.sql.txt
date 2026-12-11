@@ -4,6 +4,7 @@ CREATE TABLE type_audit.proto_columns (
   component_quoted `date`.Date,
   whole_quoted `date.Date`,
   unqualified `JSON`,
+  root_date `Date`,
   scalar DATE,
   sized STRING(32),
   uuid UUID,
@@ -11,8 +12,8 @@ CREATE TABLE type_audit.proto_columns (
 
 --- AST
 &ast.CreateTable{
-  Rparen:           191,
-  PrimaryKeyRparen: 207,
+  Rparen:           211,
+  PrimaryKeyRparen: 227,
   Name:             &ast.Path{
     Idents: []*ast.Ident{
       &ast.Ident{
@@ -110,11 +111,30 @@ CREATE TABLE type_audit.proto_columns (
       Key:  -1,
       Name: &ast.Ident{
         NamePos: 145,
-        NameEnd: 151,
+        NameEnd: 154,
+        Name:    "root_date",
+      },
+      Type: &ast.NamedType{
+        Path: []*ast.Ident{
+          &ast.Ident{
+            NamePos: 155,
+            NameEnd: 161,
+            Name:    "Date",
+          },
+        },
+      },
+      Hidden: -1,
+    },
+    &ast.ColumnDef{
+      Null: -1,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 165,
+        NameEnd: 171,
         Name:    "scalar",
       },
       Type: &ast.ScalarSchemaType{
-        NamePos: 152,
+        NamePos: 172,
         Name:    "DATE",
       },
       Hidden: -1,
@@ -123,17 +143,17 @@ CREATE TABLE type_audit.proto_columns (
       Null: -1,
       Key:  -1,
       Name: &ast.Ident{
-        NamePos: 160,
-        NameEnd: 165,
+        NamePos: 180,
+        NameEnd: 185,
         Name:    "sized",
       },
       Type: &ast.SizedSchemaType{
-        NamePos: 166,
-        Rparen:  175,
+        NamePos: 186,
+        Rparen:  195,
         Name:    "STRING",
         Size:    &ast.IntLiteral{
-          ValuePos: 173,
-          ValueEnd: 175,
+          ValuePos: 193,
+          ValueEnd: 195,
           Base:     10,
           Value:    "32",
         },
@@ -144,15 +164,15 @@ CREATE TABLE type_audit.proto_columns (
       Null: -1,
       Key:  -1,
       Name: &ast.Ident{
-        NamePos: 180,
-        NameEnd: 184,
+        NamePos: 200,
+        NameEnd: 204,
         Name:    "uuid",
       },
       Type: &ast.NamedType{
         Path: []*ast.Ident{
           &ast.Ident{
-            NamePos: 185,
-            NameEnd: 189,
+            NamePos: 205,
+            NameEnd: 209,
             Name:    "UUID",
           },
         },
@@ -166,8 +186,8 @@ CREATE TABLE type_audit.proto_columns (
       Lparen: -1,
       Rparen: -1,
       Name:   &ast.Ident{
-        NamePos: 205,
-        NameEnd: 207,
+        NamePos: 225,
+        NameEnd: 227,
         Name:    "id",
       },
     },
@@ -180,6 +200,7 @@ CREATE TABLE type_audit.proto_columns (
   component_quoted `date`.Date,
   whole_quoted `date.Date`,
   unqualified `JSON`,
+  root_date `Date`,
   scalar DATE,
   sized STRING(32),
   uuid UUID

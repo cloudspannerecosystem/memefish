@@ -3,6 +3,7 @@ CREATE TABLE type_audit.proto_columns (
   component_quoted `date`.Date,
   whole_quoted `date.Date`,
   unqualified `JSON`,
+  root_date `Date`,
   scalar DATE,
   sized STRING(32),
   uuid UUID,

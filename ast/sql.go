@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/cloudspannerecosystem/memefish/char"
 	"github.com/cloudspannerecosystem/memefish/token"
 )
 
@@ -662,6 +663,20 @@ func (p *Param) SQL() string {
 
 func (i *Ident) SQL() string {
 	return token.QuoteSQLIdent(i.Name)
+}
+
+// sqlQuoteIf quotes a bare identifier whose spelling collides in the caller's grammar.
+func (i *Ident) sqlQuoteIf(names ...string) string {
+	sql := i.SQL()
+	if sql != i.Name {
+		return sql
+	}
+	for _, name := range names {
+		if char.EqualFold(i.Name, name) {
+			return "`" + sql + "`"
+		}
+	}
+	return sql
 }
 
 func (p *Path) SQL() string {
@@ -1492,11 +1507,10 @@ func columnTypeSQL(t SchemaType) string {
 	switch t := t.(type) {
 	case *NamedType:
 		if len(t.Path) > 0 {
-			name := t.Path[0].Name
-			switch strings.ToUpper(name) {
-			case "BOOL", "BYTES", "DATE", "FLOAT32", "FLOAT64", "INT64", "JSON", "NUMERIC", "STRING", "TIMESTAMP", "TOKENLIST":
-				return "`" + name + "`" + strOpt(len(t.Path) > 1, "."+sqlJoin(t.Path[1:], "."))
-			}
+			head := t.Path[0].sqlQuoteIf(
+				"BOOL", "BYTES", "DATE", "FLOAT32", "FLOAT64", "INT64", "JSON", "NUMERIC", "STRING", "TIMESTAMP", "TOKENLIST",
+			)
+			return head + strOpt(len(t.Path) > 1, "."+sqlJoin(t.Path[1:], "."))
 		}
 	case *ArraySchemaType:
 		return t.sqlWithItem(columnTypeSQL(t.Item))
