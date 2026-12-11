@@ -1,0 +1,40 @@
+--- alter_table_add_row_deletion_type.sql
+ALTER TABLE T ADD ROW DELETION
+
+--- AST
+&ast.AlterTable{
+  Name: &ast.Path{
+    Idents: []*ast.Ident{
+      &ast.Ident{
+        NamePos: 12,
+        NameEnd: 13,
+        Name:    "T",
+      },
+    },
+  },
+  TableAlteration: &ast.AddColumn{
+    Add:    14,
+    Column: &ast.ColumnDef{
+      Null: -1,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 18,
+        NameEnd: 21,
+        Name:    "ROW",
+      },
+      Type: &ast.NamedType{
+        Path: []*ast.Ident{
+          &ast.Ident{
+            NamePos: 22,
+            NameEnd: 30,
+            Name:    "DELETION",
+          },
+        },
+      },
+      Hidden: -1,
+    },
+  },
+}
+
+--- SQL
+ALTER TABLE T ADD COLUMN ROW DELETION
