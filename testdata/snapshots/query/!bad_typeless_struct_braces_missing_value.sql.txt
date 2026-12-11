@@ -1,0 +1,57 @@
+--- !bad_typeless_struct_braces_missing_value.sql
+SELECT (STRUCT {n:}).n
+
+--- Error
+syntax error: testdata/inputs/query/!bad_typeless_struct_braces_missing_value.sql:1:19: unexpected token: }
+  1|  SELECT (STRUCT {n:}).n
+   |                    ^
+
+
+--- AST
+&ast.QueryStatement{
+  Query: &ast.Select{
+    Results: []ast.SelectItem{
+      &ast.ExprSelectItem{
+        Expr: &ast.SelectorExpr{
+          Expr: &ast.ParenExpr{
+            Lparen: 7,
+            Rparen: 19,
+            Expr:   &ast.BracedStructLiteral{
+              Struct: 8,
+              Body:   &ast.BracedConstructor{
+                Lbrace: 15,
+                Rbrace: 18,
+                Fields: []*ast.BracedConstructorField{
+                  &ast.BracedConstructorField{
+                    Name: &ast.Ident{
+                      NamePos: 16,
+                      NameEnd: 17,
+                      Name:    "n",
+                    },
+                    Value: &ast.BracedConstructorFieldValueExpr{
+                      Colon: 17,
+                      Expr:  &ast.BadExpr{
+                        BadNode: &ast.BadNode{
+                          NodePos: 18,
+                          NodeEnd: 18,
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          Ident: &ast.Ident{
+            NamePos: 21,
+            NameEnd: 22,
+            Name:    "n",
+          },
+        },
+      },
+    },
+  },
+}
+
+--- SQL
+SELECT (STRUCT {n: }).n

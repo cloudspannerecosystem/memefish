@@ -1,0 +1,161 @@
+--- select_typeless_struct_braces.sql
+SELECT
+  (STRUCT {n: 1, s: "ok"}).s AS inferred,
+  ARRAY_LENGTH([STRUCT {}]) AS typeless_empty,
+  ARRAY_LENGTH([STRUCT<>{}]) AS typed_empty
+
+--- AST
+&ast.QueryStatement{
+  Query: &ast.Select{
+    Results: []ast.SelectItem{
+      &ast.Alias{
+        Expr: &ast.SelectorExpr{
+          Expr: &ast.ParenExpr{
+            Lparen: 9,
+            Rparen: 32,
+            Expr:   &ast.BracedStructLiteral{
+              Struct: 10,
+              Body:   &ast.BracedConstructor{
+                Lbrace: 17,
+                Rbrace: 31,
+                Fields: []*ast.BracedConstructorField{
+                  &ast.BracedConstructorField{
+                    Name: &ast.Ident{
+                      NamePos: 18,
+                      NameEnd: 19,
+                      Name:    "n",
+                    },
+                    Value: &ast.BracedConstructorFieldValueExpr{
+                      Colon: 19,
+                      Expr:  &ast.IntLiteral{
+                        ValuePos: 21,
+                        ValueEnd: 22,
+                        Base:     10,
+                        Value:    "1",
+                      },
+                    },
+                  },
+                  &ast.BracedConstructorField{
+                    Name: &ast.Ident{
+                      NamePos: 24,
+                      NameEnd: 25,
+                      Name:    "s",
+                    },
+                    Value: &ast.BracedConstructorFieldValueExpr{
+                      Colon: 25,
+                      Expr:  &ast.StringLiteral{
+                        ValuePos: 27,
+                        ValueEnd: 31,
+                        Value:    "ok",
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          Ident: &ast.Ident{
+            NamePos: 34,
+            NameEnd: 35,
+            Name:    "s",
+          },
+        },
+        As: &ast.AsAlias{
+          As:    36,
+          Alias: &ast.Ident{
+            NamePos: 39,
+            NameEnd: 47,
+            Name:    "inferred",
+          },
+        },
+      },
+      &ast.Alias{
+        Expr: &ast.CallExpr{
+          Rparen: 75,
+          Func:   &ast.Path{
+            Idents: []*ast.Ident{
+              &ast.Ident{
+                NamePos: 51,
+                NameEnd: 63,
+                Name:    "ARRAY_LENGTH",
+              },
+            },
+          },
+          Args: []ast.Arg{
+            &ast.ExprArg{
+              Expr: &ast.ArrayLiteral{
+                Array:  -1,
+                Lbrack: 64,
+                Rbrack: 74,
+                Values: []ast.Expr{
+                  &ast.BracedStructLiteral{
+                    Struct: 65,
+                    Body:   &ast.BracedConstructor{
+                      Lbrace: 72,
+                      Rbrace: 73,
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        As: &ast.AsAlias{
+          As:    77,
+          Alias: &ast.Ident{
+            NamePos: 80,
+            NameEnd: 94,
+            Name:    "typeless_empty",
+          },
+        },
+      },
+      &ast.Alias{
+        Expr: &ast.CallExpr{
+          Rparen: 123,
+          Func:   &ast.Path{
+            Idents: []*ast.Ident{
+              &ast.Ident{
+                NamePos: 98,
+                NameEnd: 110,
+                Name:    "ARRAY_LENGTH",
+              },
+            },
+          },
+          Args: []ast.Arg{
+            &ast.ExprArg{
+              Expr: &ast.ArrayLiteral{
+                Array:  -1,
+                Lbrack: 111,
+                Rbrack: 122,
+                Values: []ast.Expr{
+                  &ast.BracedStructLiteral{
+                    Struct: 112,
+                    Type:   &ast.StructType{
+                      Struct: 112,
+                      Gt:     119,
+                    },
+                    Body: &ast.BracedConstructor{
+                      Lbrace: 120,
+                      Rbrace: 121,
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        As: &ast.AsAlias{
+          As:    125,
+          Alias: &ast.Ident{
+            NamePos: 128,
+            NameEnd: 139,
+            Name:    "typed_empty",
+          },
+        },
+      },
+    },
+  },
+}
+
+--- SQL
+SELECT (STRUCT {n: 1, s: "ok"}).s AS inferred, ARRAY_LENGTH([STRUCT {}]) AS typeless_empty, ARRAY_LENGTH([STRUCT<> {}]) AS typed_empty

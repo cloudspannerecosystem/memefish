@@ -1,0 +1,1 @@
+SELECT (STRUCT {n:}).n

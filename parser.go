@@ -2824,19 +2824,31 @@ func (p *Parser) parseStructLiteral() ast.Expr {
 	// Note that tuple struct syntax is handled in parseParenExpr.
 
 	pos := p.expect("STRUCT").Pos
-	if p.Token.Kind == "<" || p.Token.Kind == "<>" {
+	switch p.Token.Kind {
+	case "<", "<>":
 		return p.parseTypedStructLiteral(pos)
+	case "{":
+		return &ast.BracedStructLiteral{
+			Struct: pos,
+			Body:   p.parseBracedConstructor(),
+		}
+	case "(":
+		return p.parseTypelessStructLiteral(pos)
+	default:
+		p.panicfAtToken(&p.Token, "expected token: <, <>, (, { but: %s", p.Token.Kind)
+		return nil
 	}
-
-	if p.Token.Kind != "(" {
-		p.panicfAtToken(&p.Token, "expected token: <, <>, ( but: %s", p.Token.Kind)
-	}
-
-	return p.parseTypelessStructLiteral(pos)
 }
 
-func (p *Parser) parseTypedStructLiteral(pos token.Pos) *ast.TypedStructLiteral {
-	fields, _ := p.parseStructTypeFields()
+func (p *Parser) parseTypedStructLiteral(pos token.Pos) ast.Expr {
+	fields, gt := p.parseStructTypeFields()
+	if p.Token.Kind == "{" {
+		return &ast.BracedStructLiteral{
+			Struct: pos,
+			Type:   &ast.StructType{Struct: pos, Gt: gt, Fields: fields},
+			Body:   p.parseBracedConstructor(),
+		}
+	}
 
 	p.expect("(")
 	var values []ast.Expr

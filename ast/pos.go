@@ -878,6 +878,14 @@ func (t *TypedStructLiteral) End() token.Pos {
 	return posAdd(t.Rparen, 1)
 }
 
+func (b *BracedStructLiteral) Pos() token.Pos {
+	return b.Struct
+}
+
+func (b *BracedStructLiteral) End() token.Pos {
+	return nodeEnd(wrapNode(b.Body))
+}
+
 func (t *TypelessStructLiteral) Pos() token.Pos {
 	return t.Struct
 }

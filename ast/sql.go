@@ -107,7 +107,7 @@ func exprPrec(e Expr) prec {
 	switch e := e.(type) {
 	case *BadExpr, *CallExpr, *CountStarExpr, *CastExpr, *ExtractExpr, *ReplaceFieldsExpr, *CaseExpr, *IfExpr, *ParenExpr, *ScalarSubQuery,
 		*ArraySubQuery, *ExistsSubQuery, *ExistsGQLSubQuery, *ArrayGQLSubQuery, *ValueGQLSubQuery, *Param, *Ident, *Path, *ArrayLiteral, *TupleStructLiteral, *TypedStructLiteral,
-		*TypelessStructLiteral, *NullLiteral, *BoolLiteral, *IntLiteral, *FloatLiteral, *StringLiteral, *BytesLiteral,
+		*BracedStructLiteral, *TypelessStructLiteral, *NullLiteral, *BoolLiteral, *IntLiteral, *FloatLiteral, *StringLiteral, *BytesLiteral,
 		*DateLiteral, *TimestampLiteral, *NumericLiteral, *JSONLiteral, *IntervalLiteralSingle, *IntervalLiteralRange,
 		*NewConstructor, *BracedNewConstructor, *BracedConstructor, *WithExpr:
 		return precLit
@@ -680,6 +680,14 @@ func (s *TupleStructLiteral) SQL() string {
 
 func (s *TypedStructLiteral) SQL() string {
 	return "STRUCT<" + sqlJoin(s.Fields, ", ") + ">(" + sqlJoin(s.Values, ", ") + ")"
+}
+
+func (s *BracedStructLiteral) SQL() string {
+	head := "STRUCT"
+	if s.Type != nil {
+		head = s.Type.SQL()
+	}
+	return head + " " + s.Body.SQL()
 }
 
 func (s *TypelessStructLiteral) SQL() string {
