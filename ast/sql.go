@@ -538,7 +538,11 @@ func (l *LambdaArg) SQL() string {
 }
 
 func (c *TVFCallExpr) SQL() string {
-	return c.Name.SQL() + "(" +
+	return c.sqlWithName(c.Name.SQL())
+}
+
+func (c *TVFCallExpr) sqlWithName(name string) string {
+	return name + "(" +
 		sqlJoin(c.Args, ", ") +
 		strOpt(len(c.Args) > 0 && len(c.NamedArgs) > 0, ", ") +
 		sqlJoin(c.NamedArgs, ", ") +
@@ -1673,10 +1677,14 @@ func (n *GQLInlineCall) SQL() string {
 
 func (n *GQLTVFCall) SQL() string {
 	s := strOpt(!n.Optional.Invalid(), "OPTIONAL ") + "CALL"
+	name := n.TVF.Name.SQL()
 	if !n.Per.Invalid() {
 		s += " PER ()"
+	} else if ids := n.TVF.Name.Idents; len(ids) > 0 && strings.EqualFold(ids[0].Name, "PER") {
+		// Immediately after CALL, even a qualified name starting with PER would introduce a PER clause.
+		name = "`" + ids[0].Name + "`" + strOpt(len(ids) > 1, "."+sqlJoin(ids[1:], "."))
 	}
-	return s + " " + n.TVF.SQL() + sqlOpt(" ", n.Yield, "")
+	return s + " " + n.TVF.sqlWithName(name) + sqlOpt(" ", n.Yield, "")
 }
 
 func (n *GQLCallYield) SQL() string {
