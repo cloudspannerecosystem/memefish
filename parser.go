@@ -6372,7 +6372,15 @@ var sizedSchemaTypes = []string{
 // - STRING and BYTES: Size specification is mandatory. Always parsed as SizedSchemaType.
 // - Other types: Size specification is denied. Parsed as ScalarSchemaType or NamedType.
 func (p *Parser) parseScalarSchemaType() ast.SchemaType {
-	if !p.lookaheadSimpleType() {
+	if !p.lookaheadSimpleType() || strings.HasPrefix(p.Token.Raw, "`") {
+		return p.parseNamedType()
+	}
+
+	// GetDatabaseDdl can emit a qualified proto type with an unquoted
+	// built-in name as its first component.
+	lexer := p.cloneLexer()
+	lexer.nextToken(true)
+	if lexer.Token.Kind == "." {
 		return p.parseNamedType()
 	}
 

@@ -1,0 +1,207 @@
+--- create_table_quoted_proto_column_types.sql
+CREATE TABLE type_audit.proto_columns (
+  id INT64 NOT NULL,
+  component_quoted `date`.Date,
+  whole_quoted `date.Date`,
+  unqualified `JSON`,
+  root_date `Date`,
+  scalar DATE,
+  sized STRING(32),
+  uuid UUID,
+) PRIMARY KEY(id)
+
+--- AST
+&ast.CreateTable{
+  Rparen:           211,
+  PrimaryKeyRparen: 227,
+  Name:             &ast.Path{
+    Idents: []*ast.Ident{
+      &ast.Ident{
+        NamePos: 13,
+        NameEnd: 23,
+        Name:    "type_audit",
+      },
+      &ast.Ident{
+        NamePos: 24,
+        NameEnd: 37,
+        Name:    "proto_columns",
+      },
+    },
+  },
+  Columns: []*ast.ColumnDef{
+    &ast.ColumnDef{
+      Null: 55,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 42,
+        NameEnd: 44,
+        Name:    "id",
+      },
+      Type: &ast.ScalarSchemaType{
+        NamePos: 45,
+        Name:    "INT64",
+      },
+      NotNull: true,
+      Hidden:  -1,
+    },
+    &ast.ColumnDef{
+      Null: -1,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 63,
+        NameEnd: 79,
+        Name:    "component_quoted",
+      },
+      Type: &ast.NamedType{
+        Path: []*ast.Ident{
+          &ast.Ident{
+            NamePos: 80,
+            NameEnd: 86,
+            Name:    "date",
+          },
+          &ast.Ident{
+            NamePos: 87,
+            NameEnd: 91,
+            Name:    "Date",
+          },
+        },
+      },
+      Hidden: -1,
+    },
+    &ast.ColumnDef{
+      Null: -1,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 95,
+        NameEnd: 107,
+        Name:    "whole_quoted",
+      },
+      Type: &ast.NamedType{
+        Path: []*ast.Ident{
+          &ast.Ident{
+            NamePos: 108,
+            NameEnd: 119,
+            Name:    "date.Date",
+          },
+        },
+      },
+      Hidden: -1,
+    },
+    &ast.ColumnDef{
+      Null: -1,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 123,
+        NameEnd: 134,
+        Name:    "unqualified",
+      },
+      Type: &ast.NamedType{
+        Path: []*ast.Ident{
+          &ast.Ident{
+            NamePos: 135,
+            NameEnd: 141,
+            Name:    "JSON",
+          },
+        },
+      },
+      Hidden: -1,
+    },
+    &ast.ColumnDef{
+      Null: -1,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 145,
+        NameEnd: 154,
+        Name:    "root_date",
+      },
+      Type: &ast.NamedType{
+        Path: []*ast.Ident{
+          &ast.Ident{
+            NamePos: 155,
+            NameEnd: 161,
+            Name:    "Date",
+          },
+        },
+      },
+      Hidden: -1,
+    },
+    &ast.ColumnDef{
+      Null: -1,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 165,
+        NameEnd: 171,
+        Name:    "scalar",
+      },
+      Type: &ast.ScalarSchemaType{
+        NamePos: 172,
+        Name:    "DATE",
+      },
+      Hidden: -1,
+    },
+    &ast.ColumnDef{
+      Null: -1,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 180,
+        NameEnd: 185,
+        Name:    "sized",
+      },
+      Type: &ast.SizedSchemaType{
+        NamePos: 186,
+        Rparen:  195,
+        Name:    "STRING",
+        Size:    &ast.IntLiteral{
+          ValuePos: 193,
+          ValueEnd: 195,
+          Base:     10,
+          Value:    "32",
+        },
+      },
+      Hidden: -1,
+    },
+    &ast.ColumnDef{
+      Null: -1,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 200,
+        NameEnd: 204,
+        Name:    "uuid",
+      },
+      Type: &ast.NamedType{
+        Path: []*ast.Ident{
+          &ast.Ident{
+            NamePos: 205,
+            NameEnd: 209,
+            Name:    "UUID",
+          },
+        },
+      },
+      Hidden: -1,
+    },
+  },
+  PrimaryKeys: []*ast.IndexKey{
+    &ast.IndexKey{
+      DirPos: -1,
+      Lparen: -1,
+      Rparen: -1,
+      Name:   &ast.Ident{
+        NamePos: 225,
+        NameEnd: 227,
+        Name:    "id",
+      },
+    },
+  },
+}
+
+--- SQL
+CREATE TABLE type_audit.proto_columns (
+  id INT64 NOT NULL,
+  component_quoted `date`.Date,
+  whole_quoted `date.Date`,
+  unqualified `JSON`,
+  root_date `Date`,
+  scalar DATE,
+  sized STRING(32),
+  uuid UUID
+) PRIMARY KEY (id)

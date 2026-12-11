@@ -1,0 +1,141 @@
+--- create_table_qualified_proto_column_types.sql
+CREATE TABLE type_audit.column_quoted_all (
+  id INT64 NOT NULL,
+  v date.Date,
+  other date.Date,
+  other_array ARRAY<date.Date>,
+) PRIMARY KEY(id)
+
+--- AST
+&ast.CreateTable{
+  Rparen:           131,
+  PrimaryKeyRparen: 147,
+  Name:             &ast.Path{
+    Idents: []*ast.Ident{
+      &ast.Ident{
+        NamePos: 13,
+        NameEnd: 23,
+        Name:    "type_audit",
+      },
+      &ast.Ident{
+        NamePos: 24,
+        NameEnd: 41,
+        Name:    "column_quoted_all",
+      },
+    },
+  },
+  Columns: []*ast.ColumnDef{
+    &ast.ColumnDef{
+      Null: 59,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 46,
+        NameEnd: 48,
+        Name:    "id",
+      },
+      Type: &ast.ScalarSchemaType{
+        NamePos: 49,
+        Name:    "INT64",
+      },
+      NotNull: true,
+      Hidden:  -1,
+    },
+    &ast.ColumnDef{
+      Null: -1,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 67,
+        NameEnd: 68,
+        Name:    "v",
+      },
+      Type: &ast.NamedType{
+        Path: []*ast.Ident{
+          &ast.Ident{
+            NamePos: 69,
+            NameEnd: 73,
+            Name:    "date",
+          },
+          &ast.Ident{
+            NamePos: 74,
+            NameEnd: 78,
+            Name:    "Date",
+          },
+        },
+      },
+      Hidden: -1,
+    },
+    &ast.ColumnDef{
+      Null: -1,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 82,
+        NameEnd: 87,
+        Name:    "other",
+      },
+      Type: &ast.NamedType{
+        Path: []*ast.Ident{
+          &ast.Ident{
+            NamePos: 88,
+            NameEnd: 92,
+            Name:    "date",
+          },
+          &ast.Ident{
+            NamePos: 93,
+            NameEnd: 97,
+            Name:    "Date",
+          },
+        },
+      },
+      Hidden: -1,
+    },
+    &ast.ColumnDef{
+      Null: -1,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 101,
+        NameEnd: 112,
+        Name:    "other_array",
+      },
+      Type: &ast.ArraySchemaType{
+        Array:  113,
+        Gt:     128,
+        Rparen: -1,
+        Item:   &ast.NamedType{
+          Path: []*ast.Ident{
+            &ast.Ident{
+              NamePos: 119,
+              NameEnd: 123,
+              Name:    "date",
+            },
+            &ast.Ident{
+              NamePos: 124,
+              NameEnd: 128,
+              Name:    "Date",
+            },
+          },
+        },
+      },
+      Hidden: -1,
+    },
+  },
+  PrimaryKeys: []*ast.IndexKey{
+    &ast.IndexKey{
+      DirPos: -1,
+      Lparen: -1,
+      Rparen: -1,
+      Name:   &ast.Ident{
+        NamePos: 145,
+        NameEnd: 147,
+        Name:    "id",
+      },
+    },
+  },
+}
+
+--- SQL
+CREATE TABLE type_audit.column_quoted_all (
+  id INT64 NOT NULL,
+  v `date`.Date,
+  other `date`.Date,
+  other_array ARRAY<`date`.Date>
+) PRIMARY KEY (id)
