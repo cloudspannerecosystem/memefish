@@ -538,7 +538,11 @@ func (l *LambdaArg) SQL() string {
 }
 
 func (c *TVFCallExpr) SQL() string {
-	return c.Name.SQL() + "(" +
+	return c.sqlWithName(c.Name.SQL())
+}
+
+func (c *TVFCallExpr) sqlWithName(name string) string {
+	return name + "(" +
 		sqlJoin(c.Args, ", ") +
 		strOpt(len(c.Args) > 0 && len(c.NamedArgs) > 0, ", ") +
 		sqlJoin(c.NamedArgs, ", ") +
@@ -1665,6 +1669,30 @@ func (s *GQLCompoundLinearQueryStatement) SQL() string {
 
 func (n *GQLMatch) SQL() string {
 	return strOpt(!n.Optional.Invalid(), "OPTIONAL ") + "MATCH" + sqlOpt(" ", n.Hint, "") + " " + n.Pattern.SQL()
+}
+
+func (n *GQLInlineCall) SQL() string {
+	return strOpt(!n.Optional.Invalid(), "OPTIONAL ") + "CALL (" + sqlJoin(n.Vars, ", ") + ") { " + sqlOpt("", n.GraphClause, " ") + n.Query.SQL() + " }"
+}
+
+func (n *GQLTVFCall) SQL() string {
+	s := strOpt(!n.Optional.Invalid(), "OPTIONAL ") + "CALL"
+	name := n.TVF.Name.SQL()
+	if !n.Per.Invalid() {
+		s += " PER ()"
+	} else if ids := n.TVF.Name.Idents; len(ids) > 0 && strings.EqualFold(ids[0].Name, "PER") {
+		// Immediately after CALL, even a qualified name starting with PER would introduce a PER clause.
+		name = "`" + ids[0].Name + "`" + strOpt(len(ids) > 1, "."+sqlJoin(ids[1:], "."))
+	}
+	return s + " " + n.TVF.sqlWithName(name) + sqlOpt(" ", n.Yield, "")
+}
+
+func (n *GQLCallYield) SQL() string {
+	return "YIELD " + sqlJoin(n.Items, ", ")
+}
+
+func (n *GQLCallYieldItem) SQL() string {
+	return n.Name.SQL() + sqlOpt(" ", n.Alias, "")
 }
 
 func (s *GQLReturn) SQL() string {
