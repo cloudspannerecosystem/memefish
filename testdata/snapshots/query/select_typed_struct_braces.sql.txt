@@ -10,7 +10,8 @@ SELECT
       &ast.Alias{
         Expr: &ast.SelectorExpr{
           Expr: &ast.BracedStructLiteral{
-            Type: &ast.StructType{
+            Struct: 9,
+            Type:   &ast.StructType{
               Struct: 9,
               Gt:     23,
               Fields: []*ast.StructField{

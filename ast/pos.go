@@ -879,7 +879,7 @@ func (t *TypedStructLiteral) End() token.Pos {
 }
 
 func (b *BracedStructLiteral) Pos() token.Pos {
-	return nodePos(wrapNode(b.Type))
+	return b.Struct
 }
 
 func (b *BracedStructLiteral) End() token.Pos {

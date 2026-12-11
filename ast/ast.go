@@ -2155,14 +2155,16 @@ type TypedStructLiteral struct {
 	Values []Expr
 }
 
-// BracedStructLiteral represents a typed STRUCT constructed with named fields in braces.
+// BracedStructLiteral represents a STRUCT constructed with named fields in braces.
 //
-//	{{.Type | sql}} {{.Body | sql}}
+//	{{if .Type}}{{.Type | sql}}{{else}}STRUCT{{end}} {{.Body | sql}}
 type BracedStructLiteral struct {
-	// pos = Type.pos
+	// pos = Struct
 	// end = Body.end
 
-	Type *StructType
+	Struct token.Pos // position of "STRUCT"
+
+	Type *StructType // optional
 	Body *BracedConstructor
 }
 

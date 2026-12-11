@@ -683,7 +683,11 @@ func (s *TypedStructLiteral) SQL() string {
 }
 
 func (s *BracedStructLiteral) SQL() string {
-	return s.Type.SQL() + " " + s.Body.SQL()
+	head := "STRUCT"
+	if s.Type != nil {
+		head = s.Type.SQL()
+	}
+	return head + " " + s.Body.SQL()
 }
 
 func (s *TypelessStructLiteral) SQL() string {

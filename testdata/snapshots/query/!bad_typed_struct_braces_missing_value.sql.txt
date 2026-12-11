@@ -17,7 +17,8 @@ syntax error: testdata/inputs/query/!bad_typed_struct_braces_missing_value.sql:1
             Lparen: 7,
             Rparen: 27,
             Expr:   &ast.BracedStructLiteral{
-              Type: &ast.StructType{
+              Struct: 8,
+              Type:   &ast.StructType{
                 Struct: 8,
                 Gt:     22,
                 Fields: []*ast.StructField{
