@@ -6264,6 +6264,13 @@ func (p *Parser) parseSchemaStructItemType() ast.Type {
 	case "STRUCT":
 		return p.parseSchemaStructType()
 	case token.TokenIdent:
+		// A built-in type name can start a qualified type, e.g. bytes.Message.
+		lexer := p.cloneLexer()
+		lexer.nextToken(true)
+		if lexer.Token.Kind == "." {
+			return p.parseNamedType()
+		}
+
 		for _, name := range sizedSchemaTypes {
 			if p.Token.IsIdent(name) {
 				id := p.expect(token.TokenIdent)
