@@ -1,10 +1,13 @@
 --- select_as_value_named_type.sql
 SELECT
-  (SELECT AS `Value` 1 AS n) AS named,
+  (SELECT AS `VALUE` 1 AS n) AS named,
   (SELECT AS value.Box 1 AS n) AS qualified,
   (SELECT AS `value`.Box 1 AS n) AS quoted_prefix,
   (SELECT AS VALUE 1 AS n) AS scalar,
-  (SELECT 1 AS n |> SELECT AS `Value` n) AS pipe_named
+  (SELECT 1 AS n |> SELECT AS `Value` n) AS pipe_named,
+  (SELECT 1 AS n |> SELECT AS value.Box n) AS pipe_qualified,
+  (SELECT 1 AS n |> SELECT AS VALUE n) AS pipe_scalar,
+  (SELECT AS `value.Box` 1 AS n) AS quoted_type
 
 --- AST
 &ast.QueryStatement{
@@ -23,7 +26,7 @@ SELECT
                   &ast.Ident{
                     NamePos: 20,
                     NameEnd: 27,
-                    Name:    "Value",
+                    Name:    "VALUE",
                   },
                 },
               },
@@ -263,9 +266,179 @@ SELECT
           },
         },
       },
+      &ast.Alias{
+        Expr: &ast.ScalarSubQuery{
+          Lparen: 238,
+          Rparen: 277,
+          Query:  &ast.Query{
+            Query: &ast.Select{
+              Select:  239,
+              Results: []ast.SelectItem{
+                &ast.Alias{
+                  Expr: &ast.IntLiteral{
+                    ValuePos: 246,
+                    ValueEnd: 247,
+                    Base:     10,
+                    Value:    "1",
+                  },
+                  As: &ast.AsAlias{
+                    As:    248,
+                    Alias: &ast.Ident{
+                      NamePos: 251,
+                      NameEnd: 252,
+                      Name:    "n",
+                    },
+                  },
+                },
+              },
+            },
+            PipeOperators: []ast.PipeOperator{
+              &ast.PipeSelect{
+                Pipe: 253,
+                As:   &ast.AsTypeName{
+                  As:       263,
+                  TypeName: &ast.NamedType{
+                    Path: []*ast.Ident{
+                      &ast.Ident{
+                        NamePos: 266,
+                        NameEnd: 271,
+                        Name:    "value",
+                      },
+                      &ast.Ident{
+                        NamePos: 272,
+                        NameEnd: 275,
+                        Name:    "Box",
+                      },
+                    },
+                  },
+                },
+                Results: []ast.SelectItem{
+                  &ast.ExprSelectItem{
+                    Expr: &ast.Ident{
+                      NamePos: 276,
+                      NameEnd: 277,
+                      Name:    "n",
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        As: &ast.AsAlias{
+          As:    279,
+          Alias: &ast.Ident{
+            NamePos: 282,
+            NameEnd: 296,
+            Name:    "pipe_qualified",
+          },
+        },
+      },
+      &ast.Alias{
+        Expr: &ast.ScalarSubQuery{
+          Lparen: 300,
+          Rparen: 335,
+          Query:  &ast.Query{
+            Query: &ast.Select{
+              Select:  301,
+              Results: []ast.SelectItem{
+                &ast.Alias{
+                  Expr: &ast.IntLiteral{
+                    ValuePos: 308,
+                    ValueEnd: 309,
+                    Base:     10,
+                    Value:    "1",
+                  },
+                  As: &ast.AsAlias{
+                    As:    310,
+                    Alias: &ast.Ident{
+                      NamePos: 313,
+                      NameEnd: 314,
+                      Name:    "n",
+                    },
+                  },
+                },
+              },
+            },
+            PipeOperators: []ast.PipeOperator{
+              &ast.PipeSelect{
+                Pipe: 315,
+                As:   &ast.AsValue{
+                  As:    325,
+                  Value: 328,
+                },
+                Results: []ast.SelectItem{
+                  &ast.ExprSelectItem{
+                    Expr: &ast.Ident{
+                      NamePos: 334,
+                      NameEnd: 335,
+                      Name:    "n",
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        As: &ast.AsAlias{
+          As:    337,
+          Alias: &ast.Ident{
+            NamePos: 340,
+            NameEnd: 351,
+            Name:    "pipe_scalar",
+          },
+        },
+      },
+      &ast.Alias{
+        Expr: &ast.ScalarSubQuery{
+          Lparen: 355,
+          Rparen: 384,
+          Query:  &ast.Select{
+            Select: 356,
+            As:     &ast.AsTypeName{
+              As:       363,
+              TypeName: &ast.NamedType{
+                Path: []*ast.Ident{
+                  &ast.Ident{
+                    NamePos: 366,
+                    NameEnd: 377,
+                    Name:    "value.Box",
+                  },
+                },
+              },
+            },
+            Results: []ast.SelectItem{
+              &ast.Alias{
+                Expr: &ast.IntLiteral{
+                  ValuePos: 378,
+                  ValueEnd: 379,
+                  Base:     10,
+                  Value:    "1",
+                },
+                As: &ast.AsAlias{
+                  As:    380,
+                  Alias: &ast.Ident{
+                    NamePos: 383,
+                    NameEnd: 384,
+                    Name:    "n",
+                  },
+                },
+              },
+            },
+          },
+        },
+        As: &ast.AsAlias{
+          As:    386,
+          Alias: &ast.Ident{
+            NamePos: 389,
+            NameEnd: 400,
+            Name:    "quoted_type",
+          },
+        },
+      },
     },
   },
 }
 
 --- SQL
-SELECT (SELECT AS `Value` 1 AS n) AS named, (SELECT AS value.Box 1 AS n) AS qualified, (SELECT AS value.Box 1 AS n) AS quoted_prefix, (SELECT AS VALUE 1 AS n) AS scalar, (SELECT 1 AS n |> SELECT AS `Value` n) AS pipe_named
+SELECT (SELECT AS `VALUE` 1 AS n) AS named, (SELECT AS value.Box 1 AS n) AS qualified, (SELECT AS value.Box 1 AS n) AS quoted_prefix, (SELECT AS VALUE 1 AS n) AS scalar, (SELECT 1 AS n |> SELECT AS `Value` n) AS pipe_named, (SELECT 1 AS n |> SELECT AS value.Box n) AS pipe_qualified, (SELECT 1 AS n |> SELECT AS VALUE n) AS pipe_scalar, (SELECT AS `value.Box` 1 AS n) AS quoted_type
