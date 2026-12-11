@@ -4431,6 +4431,11 @@ func (p *Parser) parseCreateSearchIndex(pos token.Pos) *ast.CreateSearchIndex {
 	columnName := parseCommaSeparatedList(p, p.parseIdent)
 	rparen := p.expect(")").Pos
 
+	var unnestKeys []*ast.SearchIndexUnnest
+	if p.Token.Kind == "UNNEST" {
+		unnestKeys = parseCommaSeparatedList(p, p.parseSearchIndexUnnest)
+	}
+
 	storing := p.tryParseStoring()
 
 	var partitionColumns []*ast.Ident
@@ -4452,12 +4457,28 @@ func (p *Parser) parseCreateSearchIndex(pos token.Pos) *ast.CreateSearchIndex {
 		TableName:        tableName,
 		TokenListPart:    columnName,
 		Rparen:           rparen,
+		UnnestKeys:       unnestKeys,
 		Storing:          storing,
 		PartitionColumns: partitionColumns,
 		OrderBy:          orderBy,
 		Where:            where,
 		Interleave:       interleave,
 		Options:          options,
+	}
+}
+
+func (p *Parser) parseSearchIndexUnnest() *ast.SearchIndexUnnest {
+	pos := p.expect("UNNEST").Pos
+	p.expect("(")
+	column := p.parseIdent()
+	p.expect(")")
+	p.expect("AS")
+	alias := p.parseIdent()
+
+	return &ast.SearchIndexUnnest{
+		Unnest: pos,
+		Column: column,
+		Alias:  alias,
 	}
 }
 

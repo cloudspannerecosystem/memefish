@@ -2123,7 +2123,15 @@ func (c *CreateSearchIndex) Pos() token.Pos {
 }
 
 func (c *CreateSearchIndex) End() token.Pos {
-	return posChoice(nodeEnd(nodeChoice(wrapNode(c.Options), wrapNode(c.Interleave), wrapNode(c.Where), wrapNode(c.OrderBy), nodeSliceLast(c.PartitionColumns), wrapNode(c.Storing))), posAdd(c.Rparen, 1))
+	return posChoice(nodeEnd(nodeChoice(wrapNode(c.Options), wrapNode(c.Interleave), wrapNode(c.Where), wrapNode(c.OrderBy), nodeSliceLast(c.PartitionColumns), wrapNode(c.Storing), nodeSliceLast(c.UnnestKeys))), posAdd(c.Rparen, 1))
+}
+
+func (s *SearchIndexUnnest) Pos() token.Pos {
+	return s.Unnest
+}
+
+func (s *SearchIndexUnnest) End() token.Pos {
+	return nodeEnd(wrapNode(s.Alias))
 }
 
 func (d *DropSearchIndex) Pos() token.Pos {
