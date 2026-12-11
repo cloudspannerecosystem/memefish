@@ -572,6 +572,7 @@ SELECT
         },
       },
     },
+    TrailingComma: &1307,
   },
 }
 

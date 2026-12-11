@@ -21,6 +21,7 @@ SELECT 1, 2,
         },
       },
     },
+    TrailingComma: &11,
   },
 }
 

@@ -21,7 +21,7 @@
 //
 //	PosChoice -> PosExpr ("||" PosExpr)*
 //	PosExpr   -> PosAtom ("+" IntAtom)*
-//	PosAtom   -> PosVar | NodeExpr "." ("pos" | "end")
+//	PosAtom   -> PosVar | "*" PosVar | NodeExpr "." ("pos" | "end")
 //	NodeExpr  -> NodeAtom | "(" NodeAtom ("??" NodeAtom)* ")"
 //	NodeAtom  -> NodeVar | NodeSliceVar "[" (IntAtom | "$") "]"
 //	IntAtom   -> IntVal
@@ -30,6 +30,8 @@
 //	IntVal    -> "0" | "1" | ...
 //
 //	(PosVar, NodeVar, NodeSliceVar, and BoolVar are derived by its struct definition.)
+//
+// Dereferencing a nil position pointer yields token.InvalidPos.
 package ast
 
 // NOTE: ast.go and ast_*.go are used for automatic generation, so these files are conventional.
@@ -855,13 +857,14 @@ type CTE struct {
 //	  {{.Having | sqlOpt}}
 type Select struct {
 	// pos = Select
-	// end = (Having ?? GroupBy ?? Where ?? From ?? Results[$]).end
+	// end = (Having ?? GroupBy ?? Where ?? From).end || *TrailingComma + 1 || Results[$].end
 
 	Select token.Pos // position of "select" keyword
 
 	AllOrDistinct AllOrDistinct // optional
 	As            SelectAs      // optional
 	Results       []SelectItem  // len(Results) > 0
+	TrailingComma *token.Pos    // optional; omitted by SQL()
 	From          *From         // optional
 	Where         *Where        // optional
 	GroupBy       *GroupBy      // optional
@@ -1170,13 +1173,14 @@ type Offset struct {
 //	|> SELECT {{.AllOrDistinct}} {{.As | sqlOpt}} {{.Results | sqlJoin ", "}}
 type PipeSelect struct {
 	// pos = Pipe
-	// end = Results[$].end
+	// end = *TrailingComma + 1 || Results[$].end
 
 	Pipe token.Pos // position of "|>"
 
 	AllOrDistinct AllOrDistinct // optional
 	As            SelectAs      // optional
 	Results       []SelectItem  // len(Results) > 0
+	TrailingComma *token.Pos    // optional; omitted by SQL()
 }
 
 // PipeWhere is WHERE pipe operator node.

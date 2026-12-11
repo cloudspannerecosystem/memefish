@@ -413,13 +413,14 @@ func (p *Parser) parsePipeOperator() ast.PipeOperator {
 
 		allOrDistinct := p.tryParseAllOrDistinct()
 		as := p.tryParseSelectAs()
-		results := p.parseSelectResults()
+		results, trailingComma := p.parseSelectResults()
 
 		return &ast.PipeSelect{
 			Pipe:          pos,
 			AllOrDistinct: allOrDistinct,
 			As:            as,
 			Results:       results,
+			TrailingComma: trailingComma,
 		}
 	case "WHERE":
 		p.nextToken()
@@ -696,7 +697,7 @@ func (p *Parser) parseSelect() *ast.Select {
 	sel := p.expect("SELECT").Pos
 	allOrDistinct := p.tryParseAllOrDistinct()
 	selectAs := p.tryParseSelectAs()
-	results := p.parseSelectResults()
+	results, trailingComma := p.parseSelectResults()
 	from := p.tryParseFrom()
 	where := p.tryParseWhere()
 	groupBy := p.tryParseGroupBy()
@@ -707,6 +708,7 @@ func (p *Parser) parseSelect() *ast.Select {
 		AllOrDistinct: allOrDistinct,
 		As:            selectAs,
 		Results:       results,
+		TrailingComma: trailingComma,
 		From:          from,
 		Where:         where,
 		GroupBy:       groupBy,
@@ -742,19 +744,19 @@ func (p *Parser) tryParseSelectAs() ast.SelectAs {
 	}
 }
 
-func (p *Parser) parseSelectResults() []ast.SelectItem {
+func (p *Parser) parseSelectResults() ([]ast.SelectItem, *token.Pos) {
 	results := []ast.SelectItem{p.parseSelectItem()}
-	for p.Token.Kind != token.TokenEOF {
-		if p.Token.Kind != "," {
-			break
-		}
+	for p.Token.Kind == "," {
+		pos := p.Token.Pos
 		p.nextToken()
-		if p.Token.Kind == token.TokenEOF || p.Token.Kind == "FROM" || p.Token.Kind == ")" || p.Token.Kind == "|>" || p.Token.Kind == ";" {
-			break
+		switch p.Token.Kind {
+		case token.TokenEOF, "FROM", ")", "|>", ";":
+			comma := pos
+			return results, &comma
 		}
 		results = append(results, p.parseSelectItem())
 	}
-	return results
+	return results, nil
 }
 
 // lookaheadStarModifierExcept is needed to distinct "* EXCEPT (columns)" and "* EXCEPT {ALL|DISTINCT}".
