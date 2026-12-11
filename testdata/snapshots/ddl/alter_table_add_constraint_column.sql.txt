@@ -1,0 +1,35 @@
+--- alter_table_add_constraint_column.sql
+ALTER TABLE T ADD CONSTRAINT BOOL
+
+--- AST
+&ast.AlterTable{
+  Name: &ast.Path{
+    Idents: []*ast.Ident{
+      &ast.Ident{
+        NamePos: 12,
+        NameEnd: 13,
+        Name:    "T",
+      },
+    },
+  },
+  TableAlteration: &ast.AddColumn{
+    Add:    14,
+    Column: &ast.ColumnDef{
+      Null: -1,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 18,
+        NameEnd: 28,
+        Name:    "CONSTRAINT",
+      },
+      Type: &ast.ScalarSchemaType{
+        NamePos: 29,
+        Name:    "BOOL",
+      },
+      Hidden: -1,
+    },
+  },
+}
+
+--- SQL
+ALTER TABLE T ADD COLUMN CONSTRAINT BOOL

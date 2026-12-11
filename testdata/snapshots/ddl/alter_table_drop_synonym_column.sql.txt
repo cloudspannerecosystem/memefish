@@ -1,0 +1,26 @@
+--- alter_table_drop_synonym_column.sql
+ALTER TABLE T DROP SYNONYM
+
+--- AST
+&ast.AlterTable{
+  Name: &ast.Path{
+    Idents: []*ast.Ident{
+      &ast.Ident{
+        NamePos: 12,
+        NameEnd: 13,
+        Name:    "T",
+      },
+    },
+  },
+  TableAlteration: &ast.DropColumn{
+    Drop: 14,
+    Name: &ast.Ident{
+      NamePos: 19,
+      NameEnd: 26,
+      Name:    "SYNONYM",
+    },
+  },
+}
+
+--- SQL
+ALTER TABLE T DROP COLUMN SYNONYM

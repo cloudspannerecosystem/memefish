@@ -1,0 +1,36 @@
+--- alter_table_add_if_not_exists_without_column.sql
+ALTER TABLE T ADD IF NOT EXISTS FOREIGN BOOL
+
+--- AST
+&ast.AlterTable{
+  Name: &ast.Path{
+    Idents: []*ast.Ident{
+      &ast.Ident{
+        NamePos: 12,
+        NameEnd: 13,
+        Name:    "T",
+      },
+    },
+  },
+  TableAlteration: &ast.AddColumn{
+    Add:         14,
+    IfNotExists: true,
+    Column:      &ast.ColumnDef{
+      Null: -1,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 32,
+        NameEnd: 39,
+        Name:    "FOREIGN",
+      },
+      Type: &ast.ScalarSchemaType{
+        NamePos: 40,
+        Name:    "BOOL",
+      },
+      Hidden: -1,
+    },
+  },
+}
+
+--- SQL
+ALTER TABLE T ADD COLUMN IF NOT EXISTS FOREIGN BOOL

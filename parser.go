@@ -4897,23 +4897,49 @@ func (p *Parser) parseAddSynonym(add token.Pos) *ast.AddSynonym {
 	}
 }
 
+// With COLUMN omitted, the first word after ADD can also be a column name.
+// For example, FOREIGN KEY can declare a column of type KEY unless followed by '('.
+func (p *Parser) lookaheadAddColumn() bool {
+	lexer := p.cloneLexer()
+	lexer.nextToken(false)
+
+	switch {
+	case p.Token.IsKeywordLike("SYNONYM"):
+		// ADD SYNONYM BOOL adds a synonym, but ADD SYNONYM ARRAY<BOOL> adds a column.
+		return lexer.Token.Kind != token.TokenIdent
+	case p.Token.IsKeywordLike("CONSTRAINT") && lexer.Token.Kind == token.TokenIdent:
+		lexer.nextToken(false)
+		return !lexer.Token.IsKeywordLike("FOREIGN") && !lexer.Token.IsKeywordLike("CHECK")
+	case p.Token.IsKeywordLike("FOREIGN") && lexer.Token.IsKeywordLike("KEY"):
+		lexer.nextToken(false)
+		return lexer.Token.Kind != "("
+	case p.Token.IsKeywordLike("CHECK"):
+		return lexer.Token.Kind != "("
+	case p.Token.IsKeywordLike("ROW") && lexer.Token.IsKeywordLike("DELETION"):
+		lexer.nextToken(false)
+		return !lexer.Token.IsKeywordLike("POLICY")
+	}
+	return true
+}
+
 func (p *Parser) parseAlterTableAdd() ast.TableAlteration {
 	pos := p.expectKeywordLike("ADD").Pos
 
 	var alteration ast.TableAlteration
 
 	switch {
-	case p.Token.IsKeywordLike("SYNONYM"):
-		alteration = p.parseAddSynonym(pos)
-	case p.Token.IsKeywordLike("COLUMN"):
-		p.expectKeywordLike("COLUMN")
+	case p.lookaheadAddColumn():
+		if p.Token.IsKeywordLike("COLUMN") {
+			p.nextToken()
+		}
 		ifNotExists := p.parseIfNotExists()
-		column := p.parseColumnDef()
 		alteration = &ast.AddColumn{
 			Add:         pos,
 			IfNotExists: ifNotExists,
-			Column:      column,
+			Column:      p.parseColumnDef(),
 		}
+	case p.Token.IsKeywordLike("SYNONYM"):
+		alteration = p.parseAddSynonym(pos)
 	case p.Token.IsKeywordLike("CONSTRAINT"):
 		alteration = &ast.AddTableConstraint{
 			Add:             pos,
@@ -4944,8 +4970,6 @@ func (p *Parser) parseAlterTableAdd() ast.TableAlteration {
 			Add:               pos,
 			RowDeletionPolicy: rdp,
 		}
-	default:
-		p.panicfAtToken(&p.Token, "expected pseuso keyword: COLUMN, CONSTRAINT, FOREIGN, but: %s", p.Token.AsString)
 	}
 
 	return alteration
@@ -4954,31 +4978,28 @@ func (p *Parser) parseAlterTableAdd() ast.TableAlteration {
 func (p *Parser) parseAlterTableDrop() ast.TableAlteration {
 	pos := p.expectKeywordLike("DROP").Pos
 
+	// Without a following name or DELETION POLICY, drop the column itself.
+	lexer := p.cloneLexer()
+	lexer.nextToken(false)
+
 	var alteration ast.TableAlteration
 
 	switch {
-	case p.Token.IsKeywordLike("SYNONYM"):
+	case p.Token.IsKeywordLike("SYNONYM") && lexer.Token.Kind == token.TokenIdent:
 		p.expectKeywordLike("SYNONYM")
 		name := p.parseIdent()
 		alteration = &ast.DropSynonym{
 			Drop: pos,
 			Name: name,
 		}
-	case p.Token.IsKeywordLike("COLUMN"):
-		p.expectKeywordLike("COLUMN")
-		name := p.parseIdent()
-		alteration = &ast.DropColumn{
-			Drop: pos,
-			Name: name,
-		}
-	case p.Token.IsKeywordLike("CONSTRAINT"):
+	case p.Token.IsKeywordLike("CONSTRAINT") && lexer.Token.Kind == token.TokenIdent:
 		p.expectKeywordLike("CONSTRAINT")
 		name := p.parseIdent()
 		alteration = &ast.DropConstraint{
 			Drop: pos,
 			Name: name,
 		}
-	case p.Token.IsKeywordLike("ROW"):
+	case p.Token.IsKeywordLike("ROW") && lexer.Token.IsKeywordLike("DELETION"):
 		p.expectKeywordLike("ROW")
 		p.expectKeywordLike("DELETION")
 		policyPos := p.expectKeywordLike("POLICY").Pos
@@ -4987,7 +5008,13 @@ func (p *Parser) parseAlterTableDrop() ast.TableAlteration {
 			Policy: policyPos,
 		}
 	default:
-		p.panicfAtToken(&p.Token, "expected pseuso keyword: COLUMN, CONSTRAINT, but: %s", p.Token.AsString)
+		if p.Token.IsKeywordLike("COLUMN") {
+			p.nextToken()
+		}
+		alteration = &ast.DropColumn{
+			Drop: pos,
+			Name: p.parseIdent(),
+		}
 	}
 
 	return alteration
@@ -5188,7 +5215,9 @@ func (p *Parser) parseIdentityAlteration() ast.IdentityAlteration {
 }
 func (p *Parser) parseAlterColumn() ast.TableAlteration {
 	pos := p.expectKeywordLike("ALTER").Pos
-	p.expectKeywordLike("COLUMN")
+	if p.Token.IsKeywordLike("COLUMN") {
+		p.nextToken()
+	}
 
 	name := p.parseIdent()
 
