@@ -42,9 +42,6 @@ package ast
 //   - Each node interface (except for Node) must have isXXX method (XXX is a name of the interface itself).
 //   - `isXXX` methods must be defined after the interface definition
 //     and the receiver must be the non-pointer node struct type.
-//   - Interfaces used as struct field types must be declared before those structs.
-//     Single-pass `make gen` / astcatalog classifies field types by names seen so far;
-//     a forward-referenced interface is treated as a non-node type and dropped from walkers.
 //   - Each node struct must have pos and end comments.
 //   - Each node struct must have template lines in its doc comment.
 //   - The fields of each node must be ordered by the position.
@@ -5430,9 +5427,6 @@ func (GQLLabelUnaryExpr) isGQLLabelExpression()  {}
 func (GQLLabelParenExpr) isGQLLabelExpression()  {}
 
 // IsLabeledExpr is IS LABELED expression node.
-//
-// It is declared after GQLLabelExpression because the AST generators resolve
-// field interfaces in declaration order.
 //
 //	{{.Left | sql}} IS {{if .Not}}NOT {{end}}LABELED {{.Label | sql}}
 type IsLabeledExpr struct {
