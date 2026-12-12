@@ -1161,12 +1161,12 @@ func (p *Parser) parseTableExpr(toplevel bool) ast.TableExpr {
 
 		var method ast.JoinMethod
 		if op != ast.CommaJoin {
-			switch {
-			case p.Token.Kind == "HASH":
+			switch p.Token.Kind {
+			case "HASH":
 				p.nextToken()
 				method = ast.HashJoinMethod
 				needJoin = true
-			case p.Token.IsKeywordLike("LOOKUP"):
+			case "LOOKUP":
 				p.nextToken()
 				method = ast.LookupJoinMethod
 				needJoin = true
@@ -7247,7 +7247,7 @@ skip:
 				break skip
 			}
 			nesting -= 1
-		case ",", "AS", "FROM", "GROUP", "HAVING", "ORDER", "LIMIT", "OFFSET", "AT", "UNION", "INTERSECT", "EXCEPT":
+		case ",", "AS", "FROM", "GROUP", "HAVING", "ORDER", "LIMIT", "AT", "UNION", "INTERSECT", "EXCEPT":
 			if nesting == 0 {
 				break skip
 			}
