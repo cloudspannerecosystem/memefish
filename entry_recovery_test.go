@@ -285,21 +285,10 @@ func parseEntryWithoutPanic(t *testing.T, parse func() ([]ast.Node, error)) (nod
 
 func requireSafeEntryNodes(t *testing.T, nodes []ast.Node) {
 	t.Helper()
-	for i, node := range nodes {
-		if node == nil {
-			continue
+	for _, node := range nodes {
+		if node != nil {
+			requireSafeNode(t, node)
 		}
-		func() {
-			defer func() {
-				if r := recover(); r != nil {
-					t.Fatalf("node %d is unsafe: %v", i, r)
-				}
-			}()
-			_ = node.SQL()
-			_ = node.Pos()
-			_ = node.End()
-			ast.Inspect(node, func(ast.Node) bool { return true })
-		}()
 	}
 }
 
