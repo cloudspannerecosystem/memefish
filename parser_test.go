@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/google/go-cmp/cmp"
 	"github.com/k0kubun/pp/v3"
 	"github.com/pmezard/go-difflib/difflib"
 
@@ -48,6 +49,38 @@ func errorMessagesWithin(err error, input string, end token.Pos) []string {
 	return msgs
 }
 
+type selectAsShape struct {
+	Select   string
+	Kind     string
+	TypePath []string
+}
+
+func selectAsShapes(node ast.Node) []selectAsShape {
+	var shapes []selectAsShape
+	ast.Inspect(node, func(node ast.Node) bool {
+		var as ast.SelectAs
+		switch n := node.(type) {
+		case *ast.Select:
+			as = n.As
+		case *ast.PipeSelect:
+			as = n.As
+		}
+		if as == nil {
+			return true
+		}
+
+		shape := selectAsShape{Select: fmt.Sprintf("%T", node), Kind: fmt.Sprintf("%T", as)}
+		if named, ok := as.(*ast.AsTypeName); ok {
+			for _, ident := range named.TypeName.Path {
+				shape.TypePath = append(shape.TypePath, ident.Name)
+			}
+		}
+		shapes = append(shapes, shape)
+		return true
+	})
+	return shapes
+}
+
 type pathVisitor struct {
 	f    func(path string, node ast.Node) bool
 	path string
@@ -81,6 +114,38 @@ func (v *pathVisitor) Index(index int) ast.Visitor {
 		f:    v.f,
 		path: fmt.Sprintf("%s[%d]", v.path, index),
 	}
+}
+
+// Keep the shared check here: make update-snapshots compiles only parser_test.go.
+func requireSafeNode(t *testing.T, node ast.Node) string {
+	t.Helper()
+	if node == nil {
+		t.Fatal("parser returned a nil AST")
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			t.Fatalf("unsafe parser result %T: %v", node, r)
+		}
+	}()
+	_ = node.Pos()
+	_ = node.End()
+	ast.Inspect(node, func(ast.Node) bool { return true })
+	return node.SQL()
+}
+
+func checkNodeRanges(t *testing.T, node ast.Node, sourceLen int) {
+	t.Helper()
+	ast.Walk(node, &pathVisitor{
+		path: "root",
+		f: func(path string, node ast.Node) bool {
+			// Recovery nodes can have empty ranges, but must stay within the source.
+			pos, end := node.Pos(), node.End()
+			if pos < 0 || end < pos || end > token.Pos(sourceLen) {
+				t.Fatalf("%s (%T): invalid range [%d, %d) for %d-byte source", path, node, pos, end, sourceLen)
+			}
+			return true
+		},
+	})
 }
 
 func testParser(t *testing.T, inputPath, snapshotPath string, parse func(p *memefish.Parser) (ast.Node, error)) {
@@ -122,9 +187,8 @@ func testParser(t *testing.T, inputPath, snapshotPath string, parse func(p *meme
 
 			node, err := parse(p)
 			parseErr := err
-			if !bad && node == nil {
-				t.Fatal("parser returned a nil AST without an expected parse error")
-			}
+			s1 := requireSafeNode(t, node)
+			checkNodeRanges(t, node, len(b))
 
 			pprinter := pp.New()
 			pprinter.SetColoringEnabled(false)
@@ -224,11 +288,10 @@ func testParser(t *testing.T, inputPath, snapshotPath string, parse func(p *meme
 			fmt.Fprintln(&buf)
 
 			fmt.Fprintf(&buf, "--- SQL\n")
-			fmt.Fprintln(&buf, node.SQL())
+			fmt.Fprintln(&buf, s1)
 
-			// Check before updating goldens, too: recovery is not a successful
+			// Check before updating snapshots, too: recovery is not a successful
 			// round trip for a positive fixture.
-			s1 := node.SQL()
 			p1 := &memefish.Parser{
 				Lexer: &memefish.Lexer{
 					File: &token.File{FilePath: in.Name() + " (SQL)", Buffer: s1},
@@ -238,9 +301,17 @@ func testParser(t *testing.T, inputPath, snapshotPath string, parse func(p *meme
 			if !bad && reparseErr != nil {
 				t.Fatalf("SQL() output failed to parse: %v\nSQL: %s", reparseErr, s1)
 			}
-			s2 := node1.SQL()
+			s2 := requireSafeNode(t, node1)
+			checkNodeRanges(t, node1, len(s1))
 			if s1 != s2 {
 				t.Errorf("%q != %q", s1, s2)
+			}
+
+			// Idempotent SQL can still turn a named type into the AS VALUE modifier.
+			if !bad && parseErr == nil {
+				if diff := cmp.Diff(selectAsShapes(node), selectAsShapes(node1)); diff != "" {
+					t.Errorf("SELECT AS changed on re-parsing the unparsed source (-before +after):\n%s", diff)
+				}
 			}
 
 			// The unparsed source can only witness errors located within the
