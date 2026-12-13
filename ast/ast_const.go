@@ -20,8 +20,11 @@ const (
 type JoinMethod string
 
 const (
-	HashJoinMethod   JoinMethod = "HASH"
-	LookupJoinMethod JoinMethod = "LOOKUP" // Undocumented, but the GoogleSQL can parse this value.
+	HashJoinMethod JoinMethod = "HASH"
+
+	// Spanner does not document LOOKUP JOIN. It parses the syntax
+	// but currently rejects the resulting LOOKUP_JOIN hint.
+	LookupJoinMethod JoinMethod = "LOOKUP"
 )
 
 type PositionKeyword string
