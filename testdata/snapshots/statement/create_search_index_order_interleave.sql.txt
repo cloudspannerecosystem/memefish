@@ -1,8 +1,8 @@
 --- create_search_index_order_interleave.sql
 CREATE SEARCH INDEX AlbumsIndex ON Albums(TitleTokens)
 PARTITION BY SingerId
-ORDER BY Seq DESC,
-INTERLEAVE IN Singers
+ORDER BY Seq DESC
+, INTERLEAVE IN Singers
 OPTIONS (sort_order_sharding = true)
 
 --- AST
@@ -55,25 +55,25 @@ OPTIONS (sort_order_sharding = true)
     },
   },
   Interleave: &ast.InterleaveIn{
-    Comma:     94,
+    Comma:     95,
     TableName: &ast.Ident{
-      NamePos: 110,
-      NameEnd: 117,
+      NamePos: 111,
+      NameEnd: 118,
       Name:    "Singers",
     },
   },
   Options: &ast.Options{
-    Options: 118,
-    Rparen:  153,
+    Options: 119,
+    Rparen:  154,
     Records: []*ast.OptionsDef{
       &ast.OptionsDef{
         Name: &ast.Ident{
-          NamePos: 127,
-          NameEnd: 146,
+          NamePos: 128,
+          NameEnd: 147,
           Name:    "sort_order_sharding",
         },
         Value: &ast.BoolLiteral{
-          ValuePos: 149,
+          ValuePos: 150,
           Value:    true,
         },
       },
