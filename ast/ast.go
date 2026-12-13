@@ -4287,7 +4287,7 @@ type CreateSearchIndex struct {
 	Rparen           token.Pos     // position of ")" after TokenListPart
 	Storing          *Storing      // optional
 	PartitionColumns []*Ident      // optional
-	OrderBy          *OrderBy      // optional
+	OrderBy          *OrderBy      // optional; each item has an *Ident as Expr and no Collate
 	Where            *Where        // optional
 	Interleave       *InterleaveIn // optional
 	Options          *Options      // optional
