@@ -152,11 +152,12 @@ type PipeOperator interface {
 	isPipeOperator()
 }
 
-func (PipeSelect) isPipeOperator() {}
-func (PipeWhere) isPipeOperator()  {}
-func (PipeAs) isPipeOperator()     {}
-func (PipeSet) isPipeOperator()    {}
-func (PipeLimit) isPipeOperator()  {}
+func (PipeSelect) isPipeOperator()       {}
+func (PipeWhere) isPipeOperator()        {}
+func (PipeAs) isPipeOperator()           {}
+func (PipeSetOperation) isPipeOperator() {}
+func (PipeSet) isPipeOperator()          {}
+func (PipeLimit) isPipeOperator()        {}
 
 // SelectItem represents expression in SELECT clause result columns list.
 type SelectItem interface {
@@ -1198,6 +1199,21 @@ type PipeAs struct {
 
 	Pipe  token.Pos // position of "|>"
 	Alias *Ident
+}
+
+// PipeSetOperation is UNION, INTERSECT, or EXCEPT pipe operator node.
+//
+//	|> {{.Op}} {{.AllOrDistinct}} {{.Queries | sqlJoin ", "}}
+type PipeSetOperation struct {
+	// pos = Pipe
+	// end = TrailingComma + 1 || Queries[$].end
+
+	Pipe          token.Pos // position of "|>"
+	TrailingComma token.Pos // position of the optional trailing comma, omitted by SQL()
+
+	Op            SetOp
+	AllOrDistinct AllOrDistinct
+	Queries       []*SubQuery // len(Queries) > 0
 }
 
 // PipeSet is SET pipe operator node.

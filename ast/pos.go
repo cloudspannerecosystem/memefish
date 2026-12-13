@@ -334,6 +334,14 @@ func (p *PipeAs) End() token.Pos {
 	return nodeEnd(wrapNode(p.Alias))
 }
 
+func (p *PipeSetOperation) Pos() token.Pos {
+	return p.Pipe
+}
+
+func (p *PipeSetOperation) End() token.Pos {
+	return posChoice(posAdd(p.TrailingComma, 1), nodeEnd(nodeSliceLast(p.Queries)))
+}
+
 func (p *PipeSet) Pos() token.Pos {
 	return p.Pipe
 }
