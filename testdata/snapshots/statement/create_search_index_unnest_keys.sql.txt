@@ -1,6 +1,7 @@
 --- create_search_index_unnest_keys.sql
 CREATE SEARCH INDEX AlbumsByTrackAndGenre ON Albums(Tokens)
 UNNEST(Tracks) AS Track, UNNEST(Genres) AS Genre
+PARTITION BY Track, Genre
 
 --- AST
 &ast.CreateSearchIndex{
@@ -58,7 +59,19 @@ UNNEST(Tracks) AS Track, UNNEST(Genres) AS Genre
       },
     },
   },
+  PartitionColumns: []*ast.Ident{
+    &ast.Ident{
+      NamePos: 122,
+      NameEnd: 127,
+      Name:    "Track",
+    },
+    &ast.Ident{
+      NamePos: 129,
+      NameEnd: 134,
+      Name:    "Genre",
+    },
+  },
 }
 
 --- SQL
-CREATE SEARCH INDEX AlbumsByTrackAndGenre ON Albums(Tokens) UNNEST(Tracks) AS Track, UNNEST(Genres) AS Genre
+CREATE SEARCH INDEX AlbumsByTrackAndGenre ON Albums(Tokens) UNNEST(Tracks) AS Track, UNNEST(Genres) AS Genre PARTITION BY Track, Genre
