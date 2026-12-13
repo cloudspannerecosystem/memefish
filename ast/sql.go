@@ -237,7 +237,13 @@ func (a *AsStruct) SQL() string { return "AS STRUCT" }
 
 func (a *AsValue) SQL() string { return "AS VALUE" }
 
-func (a *AsTypeName) SQL() string { return "AS " + a.TypeName.SQL() }
+func (a *AsTypeName) SQL() string {
+	path := a.TypeName.Path
+	if len(path) == 1 && strings.EqualFold(path[0].Name, "VALUE") {
+		return "AS `" + path[0].Name + "`"
+	}
+	return "AS " + a.TypeName.SQL()
+}
 
 func (f *FromQuery) SQL() string {
 	return f.From.SQL()

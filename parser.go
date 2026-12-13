@@ -727,7 +727,7 @@ func (p *Parser) tryParseSelectAs() ast.SelectAs {
 			As:     pos,
 			Struct: structPos,
 		}
-	case p.Token.IsKeywordLike("VALUE"):
+	case p.lookaheadSelectAsValue():
 		valuePos := p.expectKeywordLike("VALUE").Pos
 		return &ast.AsValue{
 			As:    pos,
@@ -740,6 +740,16 @@ func (p *Parser) tryParseSelectAs() ast.SelectAs {
 			TypeName: namedType,
 		}
 	}
+}
+
+func (p *Parser) lookaheadSelectAsValue() bool {
+	if !p.Token.IsKeywordLike("VALUE") {
+		return false
+	}
+
+	lexer := p.cloneLexer()
+	lexer.nextToken(true)
+	return lexer.Token.Kind != "."
 }
 
 func (p *Parser) parseSelectResults() []ast.SelectItem {

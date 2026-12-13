@@ -888,6 +888,7 @@ type AsValue struct {
 }
 
 // AsTypeName represents AS typename node in SELECT clause.
+// A single-component type named VALUE needs quotes to distinguish it from AS VALUE.
 //
 //	AS {{.TypeName | sql}}
 type AsTypeName struct {
