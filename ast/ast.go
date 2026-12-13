@@ -42,9 +42,6 @@ package ast
 //   - Each node interface (except for Node) must have isXXX method (XXX is a name of the interface itself).
 //   - `isXXX` methods must be defined after the interface definition
 //     and the receiver must be the non-pointer node struct type.
-//   - Interfaces used as struct field types must be declared before those structs.
-//     Single-pass `make gen` / astcatalog classifies field types by names seen so far;
-//     a forward-referenced interface is treated as a non-node type and dropped from walkers.
 //   - Each node struct must have pos and end comments.
 //   - Each node struct must have template lines in its doc comment.
 //   - The fields of each node must be ordered by the position.
@@ -892,6 +889,7 @@ type AsValue struct {
 }
 
 // AsTypeName represents AS typename node in SELECT clause.
+// A single-component type named VALUE needs quotes to distinguish it from AS VALUE.
 //
 //	AS {{.TypeName | sql}}
 type AsTypeName struct {
@@ -1677,10 +1675,11 @@ type CallExpr struct {
 //		{{.NamedArgs | sqlJoin ", "}}
 //	)
 //	{{.Hint | sqlOpt}}
+//	{{.As | sqlOpt}}
 //	{{.Sample | sqlOpt}}
 type TVFCallExpr struct {
 	// pos = Name.pos
-	// end = (Sample ?? Hint).end || Rparen + 1
+	// end = (Sample ?? As ?? Hint).end || Rparen + 1
 
 	Rparen token.Pos // position of ")"
 
@@ -1688,6 +1687,7 @@ type TVFCallExpr struct {
 	Args      []TVFArg
 	NamedArgs []*NamedArg
 	Hint      *Hint        // optional
+	As        *AsAlias     // optional
 	Sample    *TableSample // optional
 }
 
@@ -3578,7 +3578,10 @@ type CreateIndex struct {
 // CreateVectorIndex is CREATE VECTOR INDEX statement node.
 //
 //	CREATE VECTOR INDEX {if .IfNotExists}}IF NOT EXISTS{{end}} {{.Name | sql}}
-//	ON {{.TableName | sql}}({{.ColumnName | sql}})
+//	ON {{.TableName | sql}}(
+//	  {{.ColumnName | sql}}{{if .ExtraKeyColumns}},
+//	  {{.ExtraKeyColumns | sqlJoin ", "}}{{end}}
+//	)
 //	{{.Storing | sqlOpt}}
 //	{{if .Where}}WHERE {{.Where | sql}}{{end}}
 //	{{.Options | sql}}
@@ -3588,11 +3591,12 @@ type CreateVectorIndex struct {
 
 	Create token.Pos // position of "CREATE" keyword
 
-	IfNotExists bool // optional
-	Name        *Ident
-	TableName   *Ident
-	ColumnName  *Ident
-	Storing     *Storing // optional
+	IfNotExists     bool // optional
+	Name            *Ident
+	TableName       *Ident
+	ColumnName      *Ident
+	ExtraKeyColumns []*Ident // optional
+	Storing         *Storing // optional
 
 	// It only allows `WHERE column_name IS NOT NULL` for now, but we still relax the condition
 	// by reusing the `parseWhere` function for sake of it may be extended more conditions in the future.
@@ -3638,16 +3642,17 @@ type VectorIndexRebuild struct {
 
 // CreateChangeStream is CREATE CHANGE STREAM statement node.
 //
-//	CREATE CHANGE STREAM {{.Name | sql}} {{.For | sqlOpt}} {{.Options | sqlOpt}}
+//	CREATE CHANGE STREAM {{if .IfNotExists}}IF NOT EXISTS{{end}} {{.Name | sql}} {{.For | sqlOpt}} {{.Options | sqlOpt}}
 type CreateChangeStream struct {
 	// pos = Create
 	// end = (Options ?? For ?? Name).end
 
 	Create token.Pos // position of "CREATE" keyword
 
-	Name    *Ident
-	For     ChangeStreamFor // optional
-	Options *Options        // optional
+	IfNotExists bool
+	Name        *Ident
+	For         ChangeStreamFor // optional
+	Options     *Options        // optional
 }
 
 // ChangeStreamForAll is FOR ALL node in CREATE CHANGE STREAM
@@ -3834,14 +3839,15 @@ type DropRole struct {
 
 // DropChangeStream is DROP CHANGE STREAM  statement node.
 //
-//	DROP CHANGE STREAM {{.Name | sql}}
+//	DROP CHANGE STREAM {{if .IfExists}}IF EXISTS{{end}} {{.Name | sql}}
 type DropChangeStream struct {
 	// pos = Drop
 	// end = Name.end
 
 	Drop token.Pos // position of "DROP" keyword
 
-	Name *Ident
+	IfExists bool
+	Name     *Ident
 }
 
 // Grant is GRANT statement node.
@@ -4297,7 +4303,7 @@ type CreateSearchIndex struct {
 	Rparen           token.Pos     // position of ")" after TokenListPart
 	Storing          *Storing      // optional
 	PartitionColumns []*Ident      // optional
-	OrderBy          *OrderBy      // optional
+	OrderBy          *OrderBy      // optional; each item has an *Ident as Expr and no Collate
 	Where            *Where        // optional
 	Interleave       *InterleaveIn // optional
 	Options          *Options      // optional
@@ -4497,13 +4503,14 @@ type PropertyGraphElementLabelLabelName struct {
 
 // PropertyGraphElementLabelDefaultLabel represents DEFAULT LABEL node.
 //
-//	DEFAULT LABEL
+//	DEFAULT LABEL {{.Options | sqlOpt}}
 type PropertyGraphElementLabelDefaultLabel struct {
 	// pos = Default
-	// end = Label + 5
+	// end = Options.end || Label + 5
 
 	Default token.Pos
 	Label   token.Pos
+	Options *Options // optional
 }
 
 // PropertyGraphNodeElementKey is a wrapper of PropertyGraphElementKey to implement PropertyGraphElementKeys
@@ -4619,12 +4626,14 @@ type PropertyGraphDerivedPropertyList struct {
 // PropertyGraphDerivedProperty represents an expression that defines a property and can optionally reference the input table columns.
 //
 //	{{.Expr | sql}} {{if .Alias}}AS {{.Alias | sql}}{{end}}
+//	{{.Options | sqlOpt}}
 type PropertyGraphDerivedProperty struct {
 	// pos = Expr.pos
-	// end = (Alias ?? Expr).end
+	// end = (Options ?? Alias ?? Expr).end
 
-	Expr  Expr
-	Alias *Ident // optional
+	Expr    Expr
+	Alias   *Ident   // optional
+	Options *Options // optional
 }
 
 // DynamicLabel represents DYNAMIC LABEL clause in CREATE PROPERTY GRAPH statement.
@@ -5438,9 +5447,6 @@ func (GQLLabelUnaryExpr) isGQLLabelExpression()  {}
 func (GQLLabelParenExpr) isGQLLabelExpression()  {}
 
 // IsLabeledExpr is IS LABELED expression node.
-//
-// It is declared after GQLLabelExpression because the AST generators resolve
-// field interfaces in declaration order.
 //
 //	{{.Left | sql}} IS {{if .Not}}NOT {{end}}LABELED {{.Label | sql}}
 type IsLabeledExpr struct {
