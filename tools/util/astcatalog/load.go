@@ -111,6 +111,29 @@ func loadStructs(fset *token.FileSet, filename string, consts map[ConstType]*Con
 	structs := make(map[NodeStructType]*NodeStructDef)
 	interfaces := make(map[NodeInterfaceType]*NodeInterfaceDef)
 
+	// Collect interfaces before resolving fields. Otherwise loadType treats
+	// a forward reference as a struct and the walker skips the field.
+	for _, decl := range f.Decls {
+		d, ok := decl.(*ast.GenDecl)
+		if !ok || d.Tok != token.TYPE {
+			continue
+		}
+		for _, spec := range d.Specs {
+			s := spec.(*ast.TypeSpec)
+			if _, ok := s.Type.(*ast.InterfaceType); !ok || s.Name.Name == "Node" {
+				continue
+			}
+			name := NodeInterfaceType(s.Name.Name)
+			if _, ok := interfaces[name]; ok {
+				return nil, nil, fmt.Errorf("duplicated interface: %s", name)
+			}
+			interfaces[name] = &NodeInterfaceDef{
+				SourcePos: s.Pos(),
+				Name:      s.Name.Name,
+			}
+		}
+	}
+
 	commentMap := ast.NewCommentMap(fset, f, f.Comments)
 
 	for _, decl := range f.Decls {
@@ -179,20 +202,8 @@ func loadStructs(fset *token.FileSet, filename string, consts map[ConstType]*Con
 							}
 						}
 					case *ast.InterfaceType:
-						name := NodeInterfaceType(s.Name.Name)
-						if _, ok := interfaces[name]; ok {
-							return nil, nil, fmt.Errorf("duplicated interface: %s", name)
-						}
-
-						// Node interface is special, so we skip it.
-						if name == "Node" {
-							continue
-						}
-
-						interfaces[name] = &NodeInterfaceDef{
-							SourcePos: s.Pos(),
-							Name:      string(name),
-						}
+						// Already collected in the first pass.
+						continue
 					default:
 						return nil, nil, fmt.Errorf("unexpected spec: %#v", t)
 					}
