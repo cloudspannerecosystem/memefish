@@ -237,7 +237,13 @@ func (a *AsStruct) SQL() string { return "AS STRUCT" }
 
 func (a *AsValue) SQL() string { return "AS VALUE" }
 
-func (a *AsTypeName) SQL() string { return "AS " + a.TypeName.SQL() }
+func (a *AsTypeName) SQL() string {
+	path := a.TypeName.Path
+	if len(path) == 1 && strings.EqualFold(path[0].Name, "VALUE") {
+		return "AS `" + path[0].Name + "`"
+	}
+	return "AS " + a.TypeName.SQL()
+}
 
 func (f *FromQuery) SQL() string {
 	return f.From.SQL()
@@ -553,6 +559,7 @@ func (c *TVFCallExpr) SQL() string {
 		sqlJoin(c.NamedArgs, ", ") +
 		")" +
 		sqlOpt(" ", c.Hint, "") +
+		sqlOpt(" ", c.As, "") +
 		sqlOpt(" ", c.Sample, "")
 }
 
@@ -924,7 +931,7 @@ func (c *CreateSequence) SQL() string {
 	return "CREATE SEQUENCE " +
 		strOpt(c.IfNotExists, "IF NOT EXISTS ") +
 		c.Name.SQL() +
-		strOpt(len(c.Params) > 0, " "+sqlJoin(c.Params, "")) +
+		strOpt(len(c.Params) > 0, " "+sqlJoin(c.Params, " ")) +
 		sqlOpt(" ", c.Options, "")
 }
 
@@ -1132,7 +1139,8 @@ func (c *CreateIndex) SQL() string {
 func (c *CreateVectorIndex) SQL() string {
 	return "CREATE VECTOR INDEX " +
 		strOpt(c.IfNotExists, "IF NOT EXISTS ") +
-		c.Name.SQL() + " ON " + c.TableName.SQL() + " (" + c.ColumnName.SQL() + ") " +
+		c.Name.SQL() + " ON " + c.TableName.SQL() + " (" + c.ColumnName.SQL() +
+		strOpt(len(c.ExtraKeyColumns) > 0, ", "+sqlJoin(c.ExtraKeyColumns, ", ")) + ") " +
 		sqlOpt("", c.Storing, " ") +
 		sqlOpt("", c.Where, " ") +
 		c.Options.SQL()
@@ -1147,7 +1155,7 @@ func (a *VectorIndexSetOptions) SQL() string { return "SET " + a.Options.SQL() }
 func (v *VectorIndexRebuild) SQL() string { return "REBUILD" }
 
 func (c *CreateChangeStream) SQL() string {
-	return "CREATE CHANGE STREAM " + c.Name.SQL() +
+	return "CREATE CHANGE STREAM " + strOpt(c.IfNotExists, "IF NOT EXISTS ") + c.Name.SQL() +
 		sqlOpt(" ", c.For, "") +
 		sqlOpt(" ", c.Options, "")
 }
@@ -1181,7 +1189,7 @@ func (c *ChangeStreamForTable) SQL() string {
 }
 
 func (d *DropChangeStream) SQL() string {
-	return "DROP CHANGE STREAM " + d.Name.SQL()
+	return "DROP CHANGE STREAM " + strOpt(d.IfExists, "IF EXISTS ") + d.Name.SQL()
 }
 
 func (s *Storing) SQL() string {
@@ -1413,7 +1421,9 @@ func (p *PropertyGraphLabelAndProperties) SQL() string {
 
 func (p *PropertyGraphElementLabelLabelName) SQL() string { return "LABEL " + p.Name.SQL() }
 
-func (p *PropertyGraphElementLabelDefaultLabel) SQL() string { return "DEFAULT LABEL" }
+func (p *PropertyGraphElementLabelDefaultLabel) SQL() string {
+	return "DEFAULT LABEL" + sqlOpt(" ", p.Options, "")
+}
 
 func (p *PropertyGraphNodeElementKey) SQL() string { return p.Key.SQL() }
 
@@ -1453,7 +1463,7 @@ func (p *PropertyGraphDerivedPropertyList) SQL() string {
 }
 
 func (p *PropertyGraphDerivedProperty) SQL() string {
-	return p.Expr.SQL() + sqlOpt(" AS ", p.Alias, "")
+	return p.Expr.SQL() + sqlOpt(" AS ", p.Alias, "") + sqlOpt(" ", p.Options, "")
 }
 
 func (p *PropertyGraphDynamicLabel) SQL() string {

@@ -1,0 +1,63 @@
+--- !bad_create_search_index_order_collate.sql
+CREATE SEARCH INDEX AlbumsIndex ON Albums(TitleTokens)
+ORDER BY Seq, Title COLLATE 'und:ci'
+
+--- Error
+syntax error: testdata/inputs/ddl/!bad_create_search_index_order_collate.sql:2:21: expected token: <eof>, but: COLLATE
+  2|  ORDER BY Seq, Title COLLATE 'und:ci'
+   |                      ^~~~~~~
+
+
+--- AST
+&ast.CreateSearchIndex{
+  Name: &ast.Path{
+    Idents: []*ast.Ident{
+      &ast.Ident{
+        NamePos: 20,
+        NameEnd: 31,
+        Name:    "AlbumsIndex",
+      },
+    },
+  },
+  TableName: &ast.Path{
+    Idents: []*ast.Ident{
+      &ast.Ident{
+        NamePos: 35,
+        NameEnd: 41,
+        Name:    "Albums",
+      },
+    },
+  },
+  TokenListPart: []*ast.Ident{
+    &ast.Ident{
+      NamePos: 42,
+      NameEnd: 53,
+      Name:    "TitleTokens",
+    },
+  },
+  Rparen:  53,
+  OrderBy: &ast.OrderBy{
+    Order: 55,
+    Items: []*ast.OrderByItem{
+      &ast.OrderByItem{
+        DirPos: -1,
+        Expr:   &ast.Ident{
+          NamePos: 64,
+          NameEnd: 67,
+          Name:    "Seq",
+        },
+      },
+      &ast.OrderByItem{
+        DirPos: -1,
+        Expr:   &ast.Ident{
+          NamePos: 69,
+          NameEnd: 74,
+          Name:    "Title",
+        },
+      },
+    },
+  },
+}
+
+--- SQL
+CREATE SEARCH INDEX AlbumsIndex ON Albums(TitleTokens) ORDER BY Seq, Title
