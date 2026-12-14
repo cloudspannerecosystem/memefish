@@ -1,0 +1,35 @@
+--- alter_table_add_check_column.sql
+ALTER TABLE T ADD CHECK BOOL
+
+--- AST
+&ast.AlterTable{
+  Name: &ast.Path{
+    Idents: []*ast.Ident{
+      &ast.Ident{
+        NamePos: 12,
+        NameEnd: 13,
+        Name:    "T",
+      },
+    },
+  },
+  TableAlteration: &ast.AddColumn{
+    Add:    14,
+    Column: &ast.ColumnDef{
+      Null: -1,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 18,
+        NameEnd: 23,
+        Name:    "CHECK",
+      },
+      Type: &ast.ScalarSchemaType{
+        NamePos: 24,
+        Name:    "BOOL",
+      },
+      Hidden: -1,
+    },
+  },
+}
+
+--- SQL
+ALTER TABLE T ADD COLUMN CHECK BOOL

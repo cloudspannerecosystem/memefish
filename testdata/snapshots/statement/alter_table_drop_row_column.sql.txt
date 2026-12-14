@@ -1,0 +1,26 @@
+--- alter_table_drop_row_column.sql
+ALTER TABLE T DROP ROW
+
+--- AST
+&ast.AlterTable{
+  Name: &ast.Path{
+    Idents: []*ast.Ident{
+      &ast.Ident{
+        NamePos: 12,
+        NameEnd: 13,
+        Name:    "T",
+      },
+    },
+  },
+  TableAlteration: &ast.DropColumn{
+    Drop: 14,
+    Name: &ast.Ident{
+      NamePos: 19,
+      NameEnd: 22,
+      Name:    "ROW",
+    },
+  },
+}
+
+--- SQL
+ALTER TABLE T DROP COLUMN ROW
