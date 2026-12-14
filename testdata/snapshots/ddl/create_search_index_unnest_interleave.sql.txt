@@ -1,0 +1,91 @@
+--- create_search_index_unnest_interleave.sql
+CREATE SEARCH INDEX AlbumsByTrack ON Albums(Tokens)
+UNNEST(Tracks) AS Track
+PARTITION BY SingerId, Track
+, INTERLEAVE IN Singers
+OPTIONS (sort_order_sharding = true)
+
+--- AST
+&ast.CreateSearchIndex{
+  Name: &ast.Path{
+    Idents: []*ast.Ident{
+      &ast.Ident{
+        NamePos: 20,
+        NameEnd: 33,
+        Name:    "AlbumsByTrack",
+      },
+    },
+  },
+  TableName: &ast.Path{
+    Idents: []*ast.Ident{
+      &ast.Ident{
+        NamePos: 37,
+        NameEnd: 43,
+        Name:    "Albums",
+      },
+    },
+  },
+  TokenListPart: []*ast.Ident{
+    &ast.Ident{
+      NamePos: 44,
+      NameEnd: 50,
+      Name:    "Tokens",
+    },
+  },
+  Rparen:     50,
+  UnnestKeys: []*ast.SearchIndexUnnest{
+    &ast.SearchIndexUnnest{
+      Unnest: 52,
+      Column: &ast.Ident{
+        NamePos: 59,
+        NameEnd: 65,
+        Name:    "Tracks",
+      },
+      Alias: &ast.Ident{
+        NamePos: 70,
+        NameEnd: 75,
+        Name:    "Track",
+      },
+    },
+  },
+  PartitionColumns: []*ast.Ident{
+    &ast.Ident{
+      NamePos: 89,
+      NameEnd: 97,
+      Name:    "SingerId",
+    },
+    &ast.Ident{
+      NamePos: 99,
+      NameEnd: 104,
+      Name:    "Track",
+    },
+  },
+  Interleave: &ast.InterleaveIn{
+    Comma:     105,
+    TableName: &ast.Ident{
+      NamePos: 121,
+      NameEnd: 128,
+      Name:    "Singers",
+    },
+  },
+  Options: &ast.Options{
+    Options: 129,
+    Rparen:  164,
+    Records: []*ast.OptionsDef{
+      &ast.OptionsDef{
+        Name: &ast.Ident{
+          NamePos: 138,
+          NameEnd: 157,
+          Name:    "sort_order_sharding",
+        },
+        Value: &ast.BoolLiteral{
+          ValuePos: 160,
+          Value:    true,
+        },
+      },
+    },
+  },
+}
+
+--- SQL
+CREATE SEARCH INDEX AlbumsByTrack ON Albums(Tokens) UNNEST(Tracks) AS Track PARTITION BY SingerId, Track, INTERLEAVE IN Singers OPTIONS (sort_order_sharding = true)
