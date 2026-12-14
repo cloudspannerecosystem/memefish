@@ -1,0 +1,120 @@
+--- call_quoted_per.sql
+GRAPH FinGraph
+CALL `PER`(1, 2)
+CALL `pEr`.some_tvf(1)
+RETURN 1 AS n
+
+--- AST
+&ast.GQLGraphQuery{
+  GraphClause: &ast.GQLGraphClause{
+    PropertyGraphName: &ast.Path{
+      Idents: []*ast.Ident{
+        &ast.Ident{
+          NamePos: 6,
+          NameEnd: 14,
+          Name:    "FinGraph",
+        },
+      },
+    },
+  },
+  Query: &ast.GQLMultiLinearQueryStatement{
+    Statements: []ast.GQLLinearQueryStatement{
+      &ast.GQLSimpleLinearQueryStatement{
+        Statements: []ast.GQLPrimitiveQueryStatement{
+          &ast.GQLTVFCall{
+            Optional: -1,
+            Call:     15,
+            Per:      -1,
+            TVF:      &ast.TVFCallExpr{
+              Rparen: 30,
+              Name:   &ast.Path{
+                Idents: []*ast.Ident{
+                  &ast.Ident{
+                    NamePos: 20,
+                    NameEnd: 25,
+                    Name:    "PER",
+                  },
+                },
+              },
+              Args: []ast.TVFArg{
+                &ast.ExprArg{
+                  Expr: &ast.IntLiteral{
+                    ValuePos: 26,
+                    ValueEnd: 27,
+                    Base:     10,
+                    Value:    "1",
+                  },
+                },
+                &ast.ExprArg{
+                  Expr: &ast.IntLiteral{
+                    ValuePos: 29,
+                    ValueEnd: 30,
+                    Base:     10,
+                    Value:    "2",
+                  },
+                },
+              },
+            },
+          },
+          &ast.GQLTVFCall{
+            Optional: -1,
+            Call:     32,
+            Per:      -1,
+            TVF:      &ast.TVFCallExpr{
+              Rparen: 53,
+              Name:   &ast.Path{
+                Idents: []*ast.Ident{
+                  &ast.Ident{
+                    NamePos: 37,
+                    NameEnd: 42,
+                    Name:    "pEr",
+                  },
+                  &ast.Ident{
+                    NamePos: 43,
+                    NameEnd: 51,
+                    Name:    "some_tvf",
+                  },
+                },
+              },
+              Args: []ast.TVFArg{
+                &ast.ExprArg{
+                  Expr: &ast.IntLiteral{
+                    ValuePos: 52,
+                    ValueEnd: 53,
+                    Base:     10,
+                    Value:    "1",
+                  },
+                },
+              },
+            },
+          },
+          &ast.GQLReturn{
+            Return: 55,
+            Items:  []*ast.GQLReturnItem{
+              &ast.GQLReturnItem{
+                Star: -1,
+                Expr: &ast.IntLiteral{
+                  ValuePos: 62,
+                  ValueEnd: 63,
+                  Base:     10,
+                  Value:    "1",
+                },
+                Alias: &ast.AsAlias{
+                  As:    64,
+                  Alias: &ast.Ident{
+                    NamePos: 67,
+                    NameEnd: 68,
+                    Name:    "n",
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+}
+
+--- SQL
+GRAPH FinGraph CALL `PER`(1, 2) CALL `pEr`.some_tvf(1) RETURN 1 AS n
