@@ -2119,9 +2119,11 @@ func (p *Parser) parseLit() ast.Expr {
 	case token.TokenIdent:
 		id := p.Token
 		switch {
-		case id.IsKeywordLike("SAFE_CAST"):
+		case id.IsKeywordLike("SAFE_CAST") && p.lookaheadNextKind("("):
+			// SAFE_CAST is non-reserved, so it is a column name unless "(" follows.
 			return p.parseCastExpr()
-		case id.IsKeywordLike("REPLACE_FIELDS"):
+		case id.IsKeywordLike("REPLACE_FIELDS") && p.lookaheadNextKind("("):
+			// REPLACE_FIELDS is non-reserved, so it is a column name unless "(" follows.
 			return p.parseReplaceFieldsExpr()
 		case id.IsKeywordLike("VALUE"):
 			// VALUE is non-reserved, so look ahead for the `VALUE hint? {` form before choosing the GQL subquery parser.
@@ -2351,7 +2353,8 @@ func (p *Parser) parseArg() ast.Arg {
 }
 
 func (p *Parser) tryParseSequenceArg() *ast.SequenceArg {
-	if !p.Token.IsKeywordLike("SEQUENCE") {
+	// SEQUENCE is non-reserved, so it is a column name unless the name of a sequence follows.
+	if !p.Token.IsKeywordLike("SEQUENCE") || !p.lookaheadNextKind(token.TokenIdent) {
 		return nil
 	}
 
@@ -8420,4 +8423,15 @@ func (p *Parser) cloneLexer() *Lexer {
 	// we need to assign `p.Lexer` to a local variable first.
 	l := p.Lexer
 	return l.Clone()
+}
+
+// lookaheadNextKind reports whether the token after the current one has the given kind.
+func (p *Parser) lookaheadNextKind(kind token.TokenKind) bool {
+	lexer := p.cloneLexer()
+	defer func() {
+		p.Lexer = lexer
+	}()
+
+	p.nextToken()
+	return p.Token.Kind == kind
 }
