@@ -1,0 +1,127 @@
+--- create_model_struct_qualified_types.sql
+CREATE MODEL m
+INPUT (x STRUCT<a string.Message, b STRING(10)>)
+OUTPUT (y STRUCT<c ARRAY<`bytes`.Message>, d BYTES>)
+REMOTE
+
+--- AST
+&ast.CreateModel{
+  Remote: 117,
+  Name:   &ast.Ident{
+    NamePos: 13,
+    NameEnd: 14,
+    Name:    "m",
+  },
+  InputOutput: &ast.CreateModelInputOutput{
+    Input:        15,
+    Rparen:       115,
+    InputColumns: []*ast.CreateModelColumn{
+      &ast.CreateModelColumn{
+        Name: &ast.Ident{
+          NamePos: 22,
+          NameEnd: 23,
+          Name:    "x",
+        },
+        DataType: &ast.StructType{
+          Struct: 24,
+          Gt:     61,
+          Fields: []*ast.StructField{
+            &ast.StructField{
+              Ident: &ast.Ident{
+                NamePos: 31,
+                NameEnd: 32,
+                Name:    "a",
+              },
+              Type: &ast.NamedType{
+                Path: []*ast.Ident{
+                  &ast.Ident{
+                    NamePos: 33,
+                    NameEnd: 39,
+                    Name:    "string",
+                  },
+                  &ast.Ident{
+                    NamePos: 40,
+                    NameEnd: 47,
+                    Name:    "Message",
+                  },
+                },
+              },
+            },
+            &ast.StructField{
+              Ident: &ast.Ident{
+                NamePos: 49,
+                NameEnd: 50,
+                Name:    "b",
+              },
+              Type: &ast.SizedSchemaType{
+                NamePos: 51,
+                Rparen:  60,
+                Name:    "STRING",
+                Size:    &ast.IntLiteral{
+                  ValuePos: 58,
+                  ValueEnd: 60,
+                  Base:     10,
+                  Value:    "10",
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    OutputColumns: []*ast.CreateModelColumn{
+      &ast.CreateModelColumn{
+        Name: &ast.Ident{
+          NamePos: 72,
+          NameEnd: 73,
+          Name:    "y",
+        },
+        DataType: &ast.StructType{
+          Struct: 74,
+          Gt:     114,
+          Fields: []*ast.StructField{
+            &ast.StructField{
+              Ident: &ast.Ident{
+                NamePos: 81,
+                NameEnd: 82,
+                Name:    "c",
+              },
+              Type: &ast.ArrayType{
+                Array: 83,
+                Gt:    104,
+                Item:  &ast.NamedType{
+                  Path: []*ast.Ident{
+                    &ast.Ident{
+                      NamePos: 89,
+                      NameEnd: 96,
+                      Name:    "bytes",
+                    },
+                    &ast.Ident{
+                      NamePos: 97,
+                      NameEnd: 104,
+                      Name:    "Message",
+                    },
+                  },
+                },
+              },
+            },
+            &ast.StructField{
+              Ident: &ast.Ident{
+                NamePos: 107,
+                NameEnd: 108,
+                Name:    "d",
+              },
+              Type: &ast.SimpleType{
+                NamePos: 109,
+                Name:    "BYTES",
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+}
+
+--- SQL
+CREATE MODEL m INPUT (x STRUCT<a string.Message, b STRING(10)>) OUTPUT (y STRUCT<c ARRAY<bytes.Message>, d BYTES>) REMOTE
