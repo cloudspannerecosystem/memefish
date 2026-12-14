@@ -1,0 +1,389 @@
+--- create_table_pseudo_keyword_column_names.sql
+CREATE TABLE Probe (
+    Id INT64 NOT NULL,
+    CONSTRAINT BOOL,
+    FOREIGN BOOL,
+    CHECK BOOL,
+    Primary BOOL NOT NULL,
+    Synonym STRING(MAX),
+    FOREIGN KEY,
+    PRIMARY KEY,
+    CONSTRAINT FOREIGN,
+    CONSTRAINT CHECK,
+    CONSTRAINT ARRAY<INT64>,
+    CONSTRAINT FOREIGN FOREIGN KEY (Id) REFERENCES Parent (Id),
+    CONSTRAINT CHECK CHECK (Id > 0),
+    FOREIGN KEY (Id) REFERENCES Parent (Id),
+    CHECK (Id < 100),
+    SYNONYM (Probes)
+) PRIMARY KEY (Id, Primary)
+--- AST
+&ast.CreateTable{
+  Rparen:           449,
+  PrimaryKeyRparen: 475,
+  Name:             &ast.Path{
+    Idents: []*ast.Ident{
+      &ast.Ident{
+        NamePos: 13,
+        NameEnd: 18,
+        Name:    "Probe",
+      },
+    },
+  },
+  Columns: []*ast.ColumnDef{
+    &ast.ColumnDef{
+      Null: 38,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 25,
+        NameEnd: 27,
+        Name:    "Id",
+      },
+      Type: &ast.ScalarSchemaType{
+        NamePos: 28,
+        Name:    "INT64",
+      },
+      NotNull: true,
+      Hidden:  -1,
+    },
+    &ast.ColumnDef{
+      Null: -1,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 48,
+        NameEnd: 58,
+        Name:    "CONSTRAINT",
+      },
+      Type: &ast.ScalarSchemaType{
+        NamePos: 59,
+        Name:    "BOOL",
+      },
+      Hidden: -1,
+    },
+    &ast.ColumnDef{
+      Null: -1,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 69,
+        NameEnd: 76,
+        Name:    "FOREIGN",
+      },
+      Type: &ast.ScalarSchemaType{
+        NamePos: 77,
+        Name:    "BOOL",
+      },
+      Hidden: -1,
+    },
+    &ast.ColumnDef{
+      Null: -1,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 87,
+        NameEnd: 92,
+        Name:    "CHECK",
+      },
+      Type: &ast.ScalarSchemaType{
+        NamePos: 93,
+        Name:    "BOOL",
+      },
+      Hidden: -1,
+    },
+    &ast.ColumnDef{
+      Null: 120,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 103,
+        NameEnd: 110,
+        Name:    "Primary",
+      },
+      Type: &ast.ScalarSchemaType{
+        NamePos: 111,
+        Name:    "BOOL",
+      },
+      NotNull: true,
+      Hidden:  -1,
+    },
+    &ast.ColumnDef{
+      Null: -1,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 130,
+        NameEnd: 137,
+        Name:    "Synonym",
+      },
+      Type: &ast.SizedSchemaType{
+        NamePos: 138,
+        Rparen:  148,
+        Name:    "STRING",
+        Max:     true,
+      },
+      Hidden: -1,
+    },
+    &ast.ColumnDef{
+      Null: -1,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 155,
+        NameEnd: 162,
+        Name:    "FOREIGN",
+      },
+      Type: &ast.NamedType{
+        Path: []*ast.Ident{
+          &ast.Ident{
+            NamePos: 163,
+            NameEnd: 166,
+            Name:    "KEY",
+          },
+        },
+      },
+      Hidden: -1,
+    },
+    &ast.ColumnDef{
+      Null: -1,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 172,
+        NameEnd: 179,
+        Name:    "PRIMARY",
+      },
+      Type: &ast.NamedType{
+        Path: []*ast.Ident{
+          &ast.Ident{
+            NamePos: 180,
+            NameEnd: 183,
+            Name:    "KEY",
+          },
+        },
+      },
+      Hidden: -1,
+    },
+    &ast.ColumnDef{
+      Null: -1,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 189,
+        NameEnd: 199,
+        Name:    "CONSTRAINT",
+      },
+      Type: &ast.NamedType{
+        Path: []*ast.Ident{
+          &ast.Ident{
+            NamePos: 200,
+            NameEnd: 207,
+            Name:    "FOREIGN",
+          },
+        },
+      },
+      Hidden: -1,
+    },
+    &ast.ColumnDef{
+      Null: -1,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 213,
+        NameEnd: 223,
+        Name:    "CONSTRAINT",
+      },
+      Type: &ast.NamedType{
+        Path: []*ast.Ident{
+          &ast.Ident{
+            NamePos: 224,
+            NameEnd: 229,
+            Name:    "CHECK",
+          },
+        },
+      },
+      Hidden: -1,
+    },
+    &ast.ColumnDef{
+      Null: -1,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 235,
+        NameEnd: 245,
+        Name:    "CONSTRAINT",
+      },
+      Type: &ast.ArraySchemaType{
+        Array:  246,
+        Gt:     257,
+        Rparen: -1,
+        Item:   &ast.ScalarSchemaType{
+          NamePos: 252,
+          Name:    "INT64",
+        },
+      },
+      Hidden: -1,
+    },
+  },
+  TableConstraints: []*ast.TableConstraint{
+    &ast.TableConstraint{
+      ConstraintPos: 264,
+      Name:          &ast.Ident{
+        NamePos: 275,
+        NameEnd: 282,
+        Name:    "FOREIGN",
+      },
+      Constraint: &ast.ForeignKey{
+        Foreign:     283,
+        Rparen:      321,
+        OnDeleteEnd: -1,
+        Enforced:    -1,
+        Columns:     []*ast.Ident{
+          &ast.Ident{
+            NamePos: 296,
+            NameEnd: 298,
+            Name:    "Id",
+          },
+        },
+        ReferenceTable: &ast.Path{
+          Idents: []*ast.Ident{
+            &ast.Ident{
+              NamePos: 311,
+              NameEnd: 317,
+              Name:    "Parent",
+            },
+          },
+        },
+        ReferenceColumns: []*ast.Ident{
+          &ast.Ident{
+            NamePos: 319,
+            NameEnd: 321,
+            Name:    "Id",
+          },
+        },
+      },
+    },
+    &ast.TableConstraint{
+      ConstraintPos: 328,
+      Name:          &ast.Ident{
+        NamePos: 339,
+        NameEnd: 344,
+        Name:    "CHECK",
+      },
+      Constraint: &ast.Check{
+        Check:  345,
+        Rparen: 358,
+        Expr:   &ast.BinaryExpr{
+          Op:   ">",
+          Left: &ast.Ident{
+            NamePos: 352,
+            NameEnd: 354,
+            Name:    "Id",
+          },
+          Right: &ast.IntLiteral{
+            ValuePos: 357,
+            ValueEnd: 358,
+            Base:     10,
+            Value:    "0",
+          },
+        },
+      },
+    },
+    &ast.TableConstraint{
+      ConstraintPos: -1,
+      Constraint:    &ast.ForeignKey{
+        Foreign:     365,
+        Rparen:      403,
+        OnDeleteEnd: -1,
+        Enforced:    -1,
+        Columns:     []*ast.Ident{
+          &ast.Ident{
+            NamePos: 378,
+            NameEnd: 380,
+            Name:    "Id",
+          },
+        },
+        ReferenceTable: &ast.Path{
+          Idents: []*ast.Ident{
+            &ast.Ident{
+              NamePos: 393,
+              NameEnd: 399,
+              Name:    "Parent",
+            },
+          },
+        },
+        ReferenceColumns: []*ast.Ident{
+          &ast.Ident{
+            NamePos: 401,
+            NameEnd: 403,
+            Name:    "Id",
+          },
+        },
+      },
+    },
+    &ast.TableConstraint{
+      ConstraintPos: -1,
+      Constraint:    &ast.Check{
+        Check:  410,
+        Rparen: 425,
+        Expr:   &ast.BinaryExpr{
+          Op:   "<",
+          Left: &ast.Ident{
+            NamePos: 417,
+            NameEnd: 419,
+            Name:    "Id",
+          },
+          Right: &ast.IntLiteral{
+            ValuePos: 422,
+            ValueEnd: 425,
+            Base:     10,
+            Value:    "100",
+          },
+        },
+      },
+    },
+  },
+  PrimaryKeys: []*ast.IndexKey{
+    &ast.IndexKey{
+      DirPos: -1,
+      Lparen: -1,
+      Rparen: -1,
+      Name:   &ast.Ident{
+        NamePos: 464,
+        NameEnd: 466,
+        Name:    "Id",
+      },
+    },
+    &ast.IndexKey{
+      DirPos: -1,
+      Lparen: -1,
+      Rparen: -1,
+      Name:   &ast.Ident{
+        NamePos: 468,
+        NameEnd: 475,
+        Name:    "Primary",
+      },
+    },
+  },
+  Synonyms: []*ast.Synonym{
+    &ast.Synonym{
+      Synonym: 432,
+      Rparen:  447,
+      Name:    &ast.Ident{
+        NamePos: 441,
+        NameEnd: 447,
+        Name:    "Probes",
+      },
+    },
+  },
+}
+
+--- SQL
+CREATE TABLE Probe (
+  Id INT64 NOT NULL,
+  CONSTRAINT BOOL,
+  FOREIGN BOOL,
+  CHECK BOOL,
+  Primary BOOL NOT NULL,
+  Synonym STRING(MAX),
+  FOREIGN KEY,
+  PRIMARY KEY,
+  CONSTRAINT FOREIGN,
+  CONSTRAINT CHECK,
+  CONSTRAINT ARRAY<INT64>,
+  CONSTRAINT FOREIGN FOREIGN KEY (Id) REFERENCES Parent (Id),
+  CONSTRAINT CHECK CHECK (Id > 0),
+  FOREIGN KEY (Id) REFERENCES Parent (Id),
+  CHECK (Id < 100),
+  SYNONYM (Probes)
+) PRIMARY KEY (Id, Primary)

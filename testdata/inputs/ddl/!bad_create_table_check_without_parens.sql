@@ -1,0 +1,4 @@
+CREATE TABLE Probe (
+    Id INT64 NOT NULL,
+    CHECK Id > 0
+) PRIMARY KEY (Id)
