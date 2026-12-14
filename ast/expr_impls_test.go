@@ -44,6 +44,7 @@ var exprPrecTestCases = []exprPrecTestCase{
 	{name: "TupleStructLiteral", expr: &TupleStructLiteral{}},
 	{name: "TypelessStructLiteral", expr: &TypelessStructLiteral{}},
 	{name: "TypedStructLiteral", expr: &TypedStructLiteral{}},
+	{name: "BracedStructLiteral", expr: &BracedStructLiteral{}},
 	{name: "NullLiteral", expr: &NullLiteral{}},
 	{name: "BoolLiteral", expr: &BoolLiteral{}},
 	{name: "IntLiteral", expr: &IntLiteral{}},

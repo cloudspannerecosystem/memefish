@@ -1,0 +1,120 @@
+--- select_typed_struct_braces.sql
+SELECT
+  STRUCT<n INT64>{n: 1}.n AS braced,
+  (STRUCT<n INT64>(1)).n AS parenthesized
+
+--- AST
+&ast.QueryStatement{
+  Query: &ast.Select{
+    Results: []ast.SelectItem{
+      &ast.Alias{
+        Expr: &ast.SelectorExpr{
+          Expr: &ast.BracedStructLiteral{
+            Struct: 9,
+            Type:   &ast.StructType{
+              Struct: 9,
+              Gt:     23,
+              Fields: []*ast.StructField{
+                &ast.StructField{
+                  Ident: &ast.Ident{
+                    NamePos: 16,
+                    NameEnd: 17,
+                    Name:    "n",
+                  },
+                  Type: &ast.SimpleType{
+                    NamePos: 18,
+                    Name:    "INT64",
+                  },
+                },
+              },
+            },
+            Body: &ast.BracedConstructor{
+              Lbrace: 24,
+              Rbrace: 29,
+              Fields: []*ast.BracedConstructorField{
+                &ast.BracedConstructorField{
+                  Name: &ast.Ident{
+                    NamePos: 25,
+                    NameEnd: 26,
+                    Name:    "n",
+                  },
+                  Value: &ast.BracedConstructorFieldValueExpr{
+                    Colon: 26,
+                    Expr:  &ast.IntLiteral{
+                      ValuePos: 28,
+                      ValueEnd: 29,
+                      Base:     10,
+                      Value:    "1",
+                    },
+                  },
+                },
+              },
+            },
+          },
+          Ident: &ast.Ident{
+            NamePos: 31,
+            NameEnd: 32,
+            Name:    "n",
+          },
+        },
+        As: &ast.AsAlias{
+          As:    33,
+          Alias: &ast.Ident{
+            NamePos: 36,
+            NameEnd: 42,
+            Name:    "braced",
+          },
+        },
+      },
+      &ast.Alias{
+        Expr: &ast.SelectorExpr{
+          Expr: &ast.ParenExpr{
+            Lparen: 46,
+            Rparen: 65,
+            Expr:   &ast.TypedStructLiteral{
+              Struct: 47,
+              Rparen: 64,
+              Fields: []*ast.StructField{
+                &ast.StructField{
+                  Ident: &ast.Ident{
+                    NamePos: 54,
+                    NameEnd: 55,
+                    Name:    "n",
+                  },
+                  Type: &ast.SimpleType{
+                    NamePos: 56,
+                    Name:    "INT64",
+                  },
+                },
+              },
+              Values: []ast.Expr{
+                &ast.IntLiteral{
+                  ValuePos: 63,
+                  ValueEnd: 64,
+                  Base:     10,
+                  Value:    "1",
+                },
+              },
+            },
+          },
+          Ident: &ast.Ident{
+            NamePos: 67,
+            NameEnd: 68,
+            Name:    "n",
+          },
+        },
+        As: &ast.AsAlias{
+          As:    69,
+          Alias: &ast.Ident{
+            NamePos: 72,
+            NameEnd: 85,
+            Name:    "parenthesized",
+          },
+        },
+      },
+    },
+  },
+}
+
+--- SQL
+SELECT STRUCT<n INT64> {n: 1}.n AS braced, (STRUCT<n INT64>(1)).n AS parenthesized
