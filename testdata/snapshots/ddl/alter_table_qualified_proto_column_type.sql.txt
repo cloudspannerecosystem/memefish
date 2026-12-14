@@ -1,0 +1,53 @@
+--- alter_table_qualified_proto_column_type.sql
+ALTER TABLE type_audit.column_quoted_all ALTER COLUMN other_array ARRAY<date.Date>
+
+--- AST
+&ast.AlterTable{
+  Name: &ast.Path{
+    Idents: []*ast.Ident{
+      &ast.Ident{
+        NamePos: 12,
+        NameEnd: 22,
+        Name:    "type_audit",
+      },
+      &ast.Ident{
+        NamePos: 23,
+        NameEnd: 40,
+        Name:    "column_quoted_all",
+      },
+    },
+  },
+  TableAlteration: &ast.AlterColumn{
+    Alter: 41,
+    Name:  &ast.Ident{
+      NamePos: 54,
+      NameEnd: 65,
+      Name:    "other_array",
+    },
+    Alteration: &ast.AlterColumnType{
+      Type: &ast.ArraySchemaType{
+        Array:  66,
+        Gt:     81,
+        Rparen: -1,
+        Item:   &ast.NamedType{
+          Path: []*ast.Ident{
+            &ast.Ident{
+              NamePos: 72,
+              NameEnd: 76,
+              Name:    "date",
+            },
+            &ast.Ident{
+              NamePos: 77,
+              NameEnd: 81,
+              Name:    "Date",
+            },
+          },
+        },
+      },
+      Null: -1,
+    },
+  },
+}
+
+--- SQL
+ALTER TABLE type_audit.column_quoted_all ALTER COLUMN other_array ARRAY<`date`.Date>
