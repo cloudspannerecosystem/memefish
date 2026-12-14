@@ -123,7 +123,7 @@ func (s *Select) Pos() token.Pos {
 }
 
 func (s *Select) End() token.Pos {
-	return nodeEnd(nodeChoice(wrapNode(s.Having), wrapNode(s.GroupBy), wrapNode(s.Where), wrapNode(s.From), nodeSliceLast(s.Results)))
+	return posChoice(nodeEnd(nodeChoice(wrapNode(s.Having), wrapNode(s.GroupBy), wrapNode(s.Where), wrapNode(s.From))), posAdd(posDeref(s.TrailingComma), 1), nodeEnd(nodeSliceLast(s.Results)))
 }
 
 func (a *AsStruct) Pos() token.Pos {
@@ -315,7 +315,7 @@ func (p *PipeSelect) Pos() token.Pos {
 }
 
 func (p *PipeSelect) End() token.Pos {
-	return nodeEnd(nodeSliceLast(p.Results))
+	return posChoice(posAdd(posDeref(p.TrailingComma), 1), nodeEnd(nodeSliceLast(p.Results)))
 }
 
 func (p *PipeWhere) Pos() token.Pos {

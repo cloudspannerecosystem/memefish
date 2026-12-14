@@ -162,6 +162,7 @@ SELECT
         },
       },
     },
+    TrailingComma: &209,
   },
 }
 

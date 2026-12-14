@@ -63,6 +63,10 @@ func (p *parser) parsePosExpr() PosExpr {
 }
 
 func (p *parser) parsePosAtom() PosExpr {
+	if p.consume("*") {
+		return &PosDeref{Var: p.parseVar()}
+	}
+
 	expr := p.parseNodeExpr()
 
 	if p.consume(".") {

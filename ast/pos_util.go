@@ -37,6 +37,13 @@ func posAdd(p token.Pos, x int) token.Pos {
 	return token.Pos(int(p) + x)
 }
 
+func posDeref(p *token.Pos) token.Pos {
+	if p == nil {
+		return token.InvalidPos
+	}
+	return *p
+}
+
 func nodeChoice(ns ...Node) Node {
 	for _, n := range ns {
 		if n != nil {
