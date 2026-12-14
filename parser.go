@@ -3076,7 +3076,7 @@ func (p *Parser) parseType() (t ast.Type) {
 
 	switch p.Token.Kind {
 	case token.TokenIdent, "INTERVAL":
-		if !p.lookaheadSimpleType() {
+		if !p.lookaheadSimpleQueryType() {
 			return p.parseNamedType()
 		}
 		return p.parseSimpleType()
@@ -3325,6 +3325,20 @@ func (p *Parser) lookaheadSimpleType() bool {
 	id := p.Token
 
 	return slices.ContainsFunc(simpleTypes, id.IsIdent)
+}
+
+func (p *Parser) lookaheadSimpleQueryType() bool {
+	if !p.lookaheadSimpleType() {
+		return false
+	}
+	if p.Token.Kind == "INTERVAL" {
+		return true
+	}
+
+	// A built-in type name can also be the first part of a qualified type.
+	lexer := p.cloneLexer()
+	lexer.nextToken(true)
+	return lexer.Token.Kind != "."
 }
 
 // ================================================================================
@@ -6519,7 +6533,7 @@ func (p *Parser) parseFunctionDataType() ast.SchemaType {
 //
 // - Other types: Size specification is denied. Parsed as ScalarSchemaType.
 func (p *Parser) parseScalarFunctionSchemaType() ast.SchemaType {
-	if !p.lookaheadSimpleType() {
+	if !p.lookaheadSimpleQueryType() {
 		return p.parseNamedType()
 	}
 

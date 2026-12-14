@@ -1,0 +1,50 @@
+--- !bad_qualified_proto_type_missing_component.sql
+SELECT CAST(NULL AS date.)
+
+--- Error
+syntax error: testdata/inputs/query/!bad_qualified_proto_type_missing_component.sql:1:26: expected token: <ident>, but: )
+  1|  SELECT CAST(NULL AS date.)
+   |                           ^
+
+
+--- AST
+&ast.QueryStatement{
+  Query: &ast.Select{
+    Results: []ast.SelectItem{
+      &ast.ExprSelectItem{
+        Expr: &ast.CastExpr{
+          Cast:   7,
+          Rparen: 25,
+          Expr:   &ast.NullLiteral{
+            Null: 12,
+          },
+          Type: &ast.BadType{
+            BadNode: &ast.BadNode{
+              NodePos: 20,
+              NodeEnd: 25,
+              Tokens:  []*token.Token{
+                &token.Token{
+                  Kind:     "<ident>",
+                  Space:    " ",
+                  Raw:      "date",
+                  AsString: "date",
+                  Pos:      20,
+                  End:      24,
+                },
+                &token.Token{
+                  Kind: ".",
+                  Raw:  ".",
+                  Pos:  24,
+                  End:  25,
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+}
+
+--- SQL
+SELECT CAST(NULL AS date.)

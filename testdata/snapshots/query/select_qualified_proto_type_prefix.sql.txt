@@ -1,0 +1,181 @@
+--- select_qualified_proto_type_prefix.sql
+SELECT
+  CAST(B'' AS date /* package */ . Date) AS d,
+  SAFE_CAST(B'' AS date.Date) AS safe_d,
+  ARRAY<STRUCT<d date.Date>>[] AS nested,
+  CAST(NULL AS `interval`.Box) AS quoted_keyword,
+  CAST('2026-12-11' AS DATE) AS builtin
+
+--- AST
+&ast.QueryStatement{
+  Query: &ast.Select{
+    Results: []ast.SelectItem{
+      &ast.Alias{
+        Expr: &ast.CastExpr{
+          Cast:   9,
+          Rparen: 46,
+          Expr:   &ast.BytesLiteral{
+            ValuePos: 14,
+            ValueEnd: 17,
+            Value:    []uint8{},
+          },
+          Type: &ast.NamedType{
+            Path: []*ast.Ident{
+              &ast.Ident{
+                NamePos: 21,
+                NameEnd: 25,
+                Name:    "date",
+              },
+              &ast.Ident{
+                NamePos: 42,
+                NameEnd: 46,
+                Name:    "Date",
+              },
+            },
+          },
+        },
+        As: &ast.AsAlias{
+          As:    48,
+          Alias: &ast.Ident{
+            NamePos: 51,
+            NameEnd: 52,
+            Name:    "d",
+          },
+        },
+      },
+      &ast.Alias{
+        Expr: &ast.CastExpr{
+          Cast:   56,
+          Rparen: 82,
+          Safe:   true,
+          Expr:   &ast.BytesLiteral{
+            ValuePos: 66,
+            ValueEnd: 69,
+            Value:    []uint8{},
+          },
+          Type: &ast.NamedType{
+            Path: []*ast.Ident{
+              &ast.Ident{
+                NamePos: 73,
+                NameEnd: 77,
+                Name:    "date",
+              },
+              &ast.Ident{
+                NamePos: 78,
+                NameEnd: 82,
+                Name:    "Date",
+              },
+            },
+          },
+        },
+        As: &ast.AsAlias{
+          As:    84,
+          Alias: &ast.Ident{
+            NamePos: 87,
+            NameEnd: 93,
+            Name:    "safe_d",
+          },
+        },
+      },
+      &ast.Alias{
+        Expr: &ast.ArrayLiteral{
+          Array:  97,
+          Lbrack: 123,
+          Rbrack: 124,
+          Type:   &ast.StructType{
+            Struct: 103,
+            Gt:     121,
+            Fields: []*ast.StructField{
+              &ast.StructField{
+                Ident: &ast.Ident{
+                  NamePos: 110,
+                  NameEnd: 111,
+                  Name:    "d",
+                },
+                Type: &ast.NamedType{
+                  Path: []*ast.Ident{
+                    &ast.Ident{
+                      NamePos: 112,
+                      NameEnd: 116,
+                      Name:    "date",
+                    },
+                    &ast.Ident{
+                      NamePos: 117,
+                      NameEnd: 121,
+                      Name:    "Date",
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        As: &ast.AsAlias{
+          As:    126,
+          Alias: &ast.Ident{
+            NamePos: 129,
+            NameEnd: 135,
+            Name:    "nested",
+          },
+        },
+      },
+      &ast.Alias{
+        Expr: &ast.CastExpr{
+          Cast:   139,
+          Rparen: 166,
+          Expr:   &ast.NullLiteral{
+            Null: 144,
+          },
+          Type: &ast.NamedType{
+            Path: []*ast.Ident{
+              &ast.Ident{
+                NamePos: 152,
+                NameEnd: 162,
+                Name:    "interval",
+              },
+              &ast.Ident{
+                NamePos: 163,
+                NameEnd: 166,
+                Name:    "Box",
+              },
+            },
+          },
+        },
+        As: &ast.AsAlias{
+          As:    168,
+          Alias: &ast.Ident{
+            NamePos: 171,
+            NameEnd: 185,
+            Name:    "quoted_keyword",
+          },
+        },
+      },
+      &ast.Alias{
+        Expr: &ast.CastExpr{
+          Cast:   189,
+          Rparen: 214,
+          Expr:   &ast.StringLiteral{
+            ValuePos: 194,
+            ValueEnd: 206,
+            Value:    "2026-12-11",
+          },
+          Type: &ast.SimpleType{
+            NamePos: 210,
+            Name:    "DATE",
+          },
+        },
+        As: &ast.AsAlias{
+          As:    216,
+          Alias: &ast.Ident{
+            NamePos: 219,
+            NameEnd: 226,
+            Name:    "builtin",
+          },
+        },
+      },
+    },
+  },
+}
+
+--- SQL
+SELECT CAST(b"" AS date.Date) AS d, SAFE_CAST(b"" AS date.Date) AS safe_d, ARRAY<STRUCT<d date.Date>>[] AS nested, CAST(NULL AS `interval`.Box) AS quoted_keyword, CAST("2026-12-11" AS DATE) AS builtin

@@ -1,0 +1,79 @@
+--- create_function_qualified_proto_type_prefix.sql
+CREATE FUNCTION type_audit.udf_array(v ARRAY<date.Date>)
+RETURNS ARRAY<date.Date>
+AS (v)
+
+--- AST
+&ast.CreateFunction{
+  As:       82,
+  RparenAs: 87,
+  Name:     &ast.Path{
+    Idents: []*ast.Ident{
+      &ast.Ident{
+        NamePos: 16,
+        NameEnd: 26,
+        Name:    "type_audit",
+      },
+      &ast.Ident{
+        NamePos: 27,
+        NameEnd: 36,
+        Name:    "udf_array",
+      },
+    },
+  },
+  Params: []*ast.FunctionParam{
+    &ast.FunctionParam{
+      Name: &ast.Ident{
+        NamePos: 37,
+        NameEnd: 38,
+        Name:    "v",
+      },
+      Type: &ast.ArraySchemaType{
+        Array:  39,
+        Gt:     54,
+        Rparen: -1,
+        Item:   &ast.NamedType{
+          Path: []*ast.Ident{
+            &ast.Ident{
+              NamePos: 45,
+              NameEnd: 49,
+              Name:    "date",
+            },
+            &ast.Ident{
+              NamePos: 50,
+              NameEnd: 54,
+              Name:    "Date",
+            },
+          },
+        },
+      },
+    },
+  },
+  ReturnType: &ast.ArraySchemaType{
+    Array:  65,
+    Gt:     80,
+    Rparen: -1,
+    Item:   &ast.NamedType{
+      Path: []*ast.Ident{
+        &ast.Ident{
+          NamePos: 71,
+          NameEnd: 75,
+          Name:    "date",
+        },
+        &ast.Ident{
+          NamePos: 76,
+          NameEnd: 80,
+          Name:    "Date",
+        },
+      },
+    },
+  },
+  Definition: &ast.Ident{
+    NamePos: 86,
+    NameEnd: 87,
+    Name:    "v",
+  },
+}
+
+--- SQL
+CREATE FUNCTION type_audit.udf_array (v ARRAY<date.Date>) RETURNS ARRAY<date.Date> AS (v)
