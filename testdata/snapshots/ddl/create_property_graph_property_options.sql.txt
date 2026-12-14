@@ -19,10 +19,14 @@ CREATE PROPERTY GRAPH g NODE TABLES (
         Rparen:   214,
         Elements: []*ast.PropertyGraphElement{
           &ast.PropertyGraphElement{
-            Name: &ast.Ident{
-              NamePos: 40,
-              NameEnd: 41,
-              Name:    "T",
+            Name: &ast.Path{
+              Idents: []*ast.Ident{
+                &ast.Ident{
+                  NamePos: 40,
+                  NameEnd: 41,
+                  Name:    "T",
+                },
+              },
             },
             Properties: &ast.PropertyGraphSingleProperties{
               Properties: &ast.PropertyGraphDerivedPropertyList{
@@ -105,10 +109,14 @@ CREATE PROPERTY GRAPH g NODE TABLES (
             },
           },
           &ast.PropertyGraphElement{
-            Name: &ast.Ident{
-              NamePos: 151,
-              NameEnd: 152,
-              Name:    "U",
+            Name: &ast.Path{
+              Idents: []*ast.Ident{
+                &ast.Ident{
+                  NamePos: 151,
+                  NameEnd: 152,
+                  Name:    "U",
+                },
+              },
             },
             Properties: &ast.PropertyGraphLabelAndPropertiesList{
               LabelAndProperties: []*ast.PropertyGraphLabelAndProperties{

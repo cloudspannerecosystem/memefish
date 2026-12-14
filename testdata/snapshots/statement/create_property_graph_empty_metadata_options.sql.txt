@@ -16,10 +16,14 @@ CREATE PROPERTY GRAPH g NODE TABLES (T DEFAULT LABEL OPTIONS () PROPERTIES (id O
         Rparen:   116,
         Elements: []*ast.PropertyGraphElement{
           &ast.PropertyGraphElement{
-            Name: &ast.Ident{
-              NamePos: 37,
-              NameEnd: 38,
-              Name:    "T",
+            Name: &ast.Path{
+              Idents: []*ast.Ident{
+                &ast.Ident{
+                  NamePos: 37,
+                  NameEnd: 38,
+                  Name:    "T",
+                },
+              },
             },
             Properties: &ast.PropertyGraphLabelAndPropertiesList{
               LabelAndProperties: []*ast.PropertyGraphLabelAndProperties{
