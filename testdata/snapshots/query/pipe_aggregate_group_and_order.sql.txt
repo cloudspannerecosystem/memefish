@@ -19,8 +19,9 @@ FROM Sales
     },
     PipeOperators: []ast.PipeOperator{
       &ast.PipeAggregate{
-        Pipe:  11,
-        Items: []*ast.PipeAggregateItem{
+        Pipe:          11,
+        TrailingComma: -1,
+        Items:         []*ast.PipeAggregateItem{
           &ast.PipeAggregateItem{
             DirPos: 45,
             Expr:   &ast.CallExpr{
@@ -56,13 +57,14 @@ FROM Sales
           },
         },
         GroupBy: &ast.PipeAggregateGroupBy{
-          Group:  52,
-          And:    58,
-          Order:  62,
-          By:     68,
-          Lparen: -1,
-          Rparen: -1,
-          Items:  []*ast.PipeAggregateGroupByItem{
+          Group:         52,
+          And:           58,
+          Order:         62,
+          By:            68,
+          Lparen:        -1,
+          Rparen:        -1,
+          TrailingComma: -1,
+          Items:         []*ast.PipeAggregateGroupByItem{
             &ast.PipeAggregateGroupByItem{
               DirPos: -1,
               Expr:   &ast.Ident{

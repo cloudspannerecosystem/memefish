@@ -41,8 +41,9 @@
       },
       PipeOperators: []ast.PipeOperator{
         &ast.PipeAggregate{
-          Pipe:  28,
-          Items: []*ast.PipeAggregateItem{
+          Pipe:          28,
+          TrailingComma: 54,
+          Items:         []*ast.PipeAggregateItem{
             &ast.PipeAggregateItem{
               DirPos: -1,
               Expr:   &ast.CountStarExpr{

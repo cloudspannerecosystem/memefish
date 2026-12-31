@@ -19,8 +19,9 @@ FROM Sales
     },
     PipeOperators: []ast.PipeOperator{
       &ast.PipeAggregate{
-        Pipe:  11,
-        Items: []*ast.PipeAggregateItem{
+        Pipe:          11,
+        TrailingComma: 37,
+        Items:         []*ast.PipeAggregateItem{
           &ast.PipeAggregateItem{
             DirPos: -1,
             Expr:   &ast.CountStarExpr{

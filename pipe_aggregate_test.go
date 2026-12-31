@@ -19,6 +19,10 @@ func TestParseStatementsPipeAggregateTrailingCommaBeforeSemicolon(t *testing.T) 
 			input: "FROM Singers |> AGGREGATE COUNT(*) AS count GROUP BY FirstName,;",
 			want:  "FROM Singers |> AGGREGATE COUNT(*) AS count GROUP BY FirstName",
 		},
+		{
+			input: "FROM Singers |> AGGREGATE COUNT(*) AS count, GROUP BY FirstName,;",
+			want:  "FROM Singers |> AGGREGATE COUNT(*) AS count GROUP BY FirstName",
+		},
 	} {
 		stmts, err := memefish.ParseStatements("", test.input)
 		if err != nil {
@@ -26,6 +30,9 @@ func TestParseStatementsPipeAggregateTrailingCommaBeforeSemicolon(t *testing.T) 
 		}
 		if len(stmts) != 1 {
 			t.Fatalf("ParseStatements(%q) statements = %d, want 1", test.input, len(stmts))
+		}
+		if got, want := test.input[stmts[0].Pos():stmts[0].End()], test.input[:len(test.input)-1]; got != want {
+			t.Errorf("statement span = %q, want %q", got, want)
 		}
 		if got := stmts[0].SQL(); got != test.want {
 			t.Errorf("ParseStatements(%q) SQL() = %q, want %q", test.input, got, test.want)

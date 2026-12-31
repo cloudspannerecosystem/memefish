@@ -339,7 +339,7 @@ func (p *PipeAggregate) Pos() token.Pos {
 }
 
 func (p *PipeAggregate) End() token.Pos {
-	return nodeEnd(nodeChoice(wrapNode(p.GroupBy), nodeSliceLast(p.Items)))
+	return posChoice(nodeEnd(wrapNode(p.GroupBy)), posAdd(p.TrailingComma, 1), nodeEnd(nodeSliceLast(p.Items)))
 }
 
 func (p *PipeAggregateItem) Pos() token.Pos {
@@ -355,7 +355,7 @@ func (p *PipeAggregateGroupBy) Pos() token.Pos {
 }
 
 func (p *PipeAggregateGroupBy) End() token.Pos {
-	return posChoice(posAdd(p.Rparen, 1), nodeEnd(nodeSliceLast(p.Items)))
+	return posChoice(posAdd(p.Rparen, 1), posAdd(p.TrailingComma, 1), nodeEnd(nodeSliceLast(p.Items)))
 }
 
 func (p *PipeAggregateGroupByItem) Pos() token.Pos {
@@ -364,6 +364,14 @@ func (p *PipeAggregateGroupByItem) Pos() token.Pos {
 
 func (p *PipeAggregateGroupByItem) End() token.Pos {
 	return posChoice(posAdd(p.DirPos, len(p.Dir)), nodeEnd(nodeChoice(wrapNode(p.As), wrapNode(p.Expr))))
+}
+
+func (p *PipeDrop) Pos() token.Pos {
+	return p.Pipe
+}
+
+func (p *PipeDrop) End() token.Pos {
+	return nodeEnd(nodeSliceLast(p.Columns))
 }
 
 func (p *PipeSet) Pos() token.Pos {

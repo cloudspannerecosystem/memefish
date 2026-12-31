@@ -156,6 +156,7 @@ func (PipeSelect) isPipeOperator()    {}
 func (PipeWhere) isPipeOperator()     {}
 func (PipeAs) isPipeOperator()        {}
 func (PipeAggregate) isPipeOperator() {}
+func (PipeDrop) isPipeOperator()      {}
 func (PipeSet) isPipeOperator()       {}
 func (PipeLimit) isPipeOperator()     {}
 
@@ -1206,9 +1207,10 @@ type PipeAs struct {
 //	|> AGGREGATE {{.Items | sqlJoin ", "}} {{.GroupBy | sqlOpt}}
 type PipeAggregate struct {
 	// pos = Pipe
-	// end = (GroupBy ?? Items[$]).end
+	// end = GroupBy.end || TrailingComma + 1 || Items[$].end
 
-	Pipe token.Pos // position of "|>"
+	Pipe          token.Pos // position of "|>"
+	TrailingComma token.Pos // position of trailing ",", optional
 
 	Items   []*PipeAggregateItem
 	GroupBy *PipeAggregateGroupBy // optional
@@ -1233,7 +1235,7 @@ type PipeAggregateItem struct {
 //	GROUP {{if not .And.Invalid}}AND ORDER {{end}}BY {{if not .Lparen.Invalid}}(){{else}}{{.Items | sqlJoin ", "}}{{end}}
 type PipeAggregateGroupBy struct {
 	// pos = Group
-	// end = Rparen + 1 || Items[$].end
+	// end = Rparen + 1 || TrailingComma + 1 || Items[$].end
 
 	Group  token.Pos // position of "GROUP" keyword
 	And    token.Pos // position of "AND" keyword, optional
@@ -1241,6 +1243,8 @@ type PipeAggregateGroupBy struct {
 	By     token.Pos // position of "BY" keyword
 	Lparen token.Pos // position of "(", optional
 	Rparen token.Pos // position of ")", optional
+
+	TrailingComma token.Pos // position of trailing ",", optional
 
 	Items []*PipeAggregateGroupByItem
 }
@@ -1257,6 +1261,18 @@ type PipeAggregateGroupByItem struct {
 	Expr Expr
 	As   *AsAlias  // optional
 	Dir  Direction // optional
+}
+
+// PipeDrop is DROP pipe operator node.
+//
+//	|> DROP {{.Columns | sqlJoin ", "}}
+type PipeDrop struct {
+	// pos = Pipe
+	// end = Columns[$].end
+
+	Pipe token.Pos // position of "|>"
+
+	Columns []*Ident // len(Columns) > 0
 }
 
 // PipeSet is SET pipe operator node.

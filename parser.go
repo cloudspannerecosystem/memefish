@@ -407,12 +407,8 @@ func (p *Parser) parseQueryStatementInternal(hint *ast.Hint) (stmt *ast.QuerySta
 
 func (p *Parser) parsePipeOperator() ast.PipeOperator {
 	pos := p.expect("|>").Pos
-	if p.Token.IsKeywordLike("AGGREGATE") {
-		return p.parsePipeAggregate(pos)
-	}
-
-	switch p.Token.Kind {
-	case "SELECT":
+	switch {
+	case p.Token.Kind == "SELECT":
 		p.nextToken()
 
 		allOrDistinct := p.tryParseAllOrDistinct()
@@ -425,17 +421,34 @@ func (p *Parser) parsePipeOperator() ast.PipeOperator {
 			As:            as,
 			Results:       results,
 		}
-	case "WHERE":
+	case p.Token.Kind == "WHERE":
 		p.nextToken()
 		expr := p.parseExpr()
 		return &ast.PipeWhere{
 			Pipe: pos,
 			Expr: expr,
 		}
-	case "AS":
+	case p.Token.Kind == "AS":
 		p.nextToken()
 		return &ast.PipeAs{Pipe: pos, Alias: p.parseIdent()}
-	case "SET":
+	case p.Token.IsKeywordLike("AGGREGATE"):
+		return p.parsePipeAggregate(pos)
+	case p.Token.IsKeywordLike("DROP"):
+		p.nextToken()
+		columns := []*ast.Ident{p.parseIdent()}
+		for p.Token.Kind == "," {
+			p.nextToken()
+			// Pipe operators permit a trailing comma before a closing parenthesis, next pipe, statement separator, or EOF.
+			if p.Token.Kind == ")" || p.Token.Kind == "|>" || p.Token.Kind == ";" || p.Token.Kind == token.TokenEOF {
+				break
+			}
+			columns = append(columns, p.parseIdent())
+		}
+		return &ast.PipeDrop{
+			Pipe:    pos,
+			Columns: columns,
+		}
+	case p.Token.Kind == "SET":
 		p.nextToken()
 		items := []*ast.PipeSetItem{p.parsePipeSetItem()}
 		for p.Token.Kind == "," {
@@ -446,11 +459,8 @@ func (p *Parser) parsePipeOperator() ast.PipeOperator {
 			}
 			items = append(items, p.parsePipeSetItem())
 		}
-		return &ast.PipeSet{
-			Pipe:  pos,
-			Items: items,
-		}
-	case "LIMIT":
+		return &ast.PipeSet{Pipe: pos, Items: items}
+	case p.Token.Kind == "LIMIT":
 		p.nextToken()
 		return &ast.PipeLimit{
 			Pipe:   pos,
@@ -466,29 +476,32 @@ func (p *Parser) parsePipeAggregate(pipe token.Pos) *ast.PipeAggregate {
 	p.expectKeywordLike("AGGREGATE")
 
 	var items []*ast.PipeAggregateItem
+	trailingComma := token.InvalidPos
 	if p.Token.Kind != "GROUP" {
-		items = p.parsePipeAggregateItems()
+		items, trailingComma = p.parsePipeAggregateItems()
 	}
 	groupBy := p.tryParsePipeAggregateGroupBy()
 
 	return &ast.PipeAggregate{
-		Pipe:    pipe,
-		Items:   items,
-		GroupBy: groupBy,
+		Pipe:          pipe,
+		TrailingComma: trailingComma,
+		Items:         items,
+		GroupBy:       groupBy,
 	}
 }
 
-func (p *Parser) parsePipeAggregateItems() []*ast.PipeAggregateItem {
+func (p *Parser) parsePipeAggregateItems() ([]*ast.PipeAggregateItem, token.Pos) {
 	items := []*ast.PipeAggregateItem{p.parsePipeAggregateItem()}
 	for p.Token.Kind == "," {
+		comma := p.Token.Pos
 		p.nextToken()
 		switch p.Token.Kind {
 		case token.TokenEOF, ")", "|>", ";", "GROUP":
-			return items
+			return items, comma
 		}
 		items = append(items, p.parsePipeAggregateItem())
 	}
-	return items
+	return items, token.InvalidPos
 }
 
 func (p *Parser) parsePipeAggregateItem() *ast.PipeAggregateItem {
@@ -520,35 +533,38 @@ func (p *Parser) tryParsePipeAggregateGroupBy() *ast.PipeAggregateGroupBy {
 	lparen := token.InvalidPos
 	rparen := token.InvalidPos
 	var items []*ast.PipeAggregateGroupByItem
+	trailingComma := token.InvalidPos
 	if and.Invalid() && p.lookaheadEmptyParens() {
 		lparen = p.expect("(").Pos
 		rparen = p.expect(")").Pos
 	} else {
-		items = p.parsePipeAggregateGroupByItems()
+		items, trailingComma = p.parsePipeAggregateGroupByItems()
 	}
 
 	return &ast.PipeAggregateGroupBy{
-		Group:  group,
-		And:    and,
-		Order:  order,
-		By:     by,
-		Lparen: lparen,
-		Rparen: rparen,
-		Items:  items,
+		Group:         group,
+		And:           and,
+		Order:         order,
+		By:            by,
+		Lparen:        lparen,
+		Rparen:        rparen,
+		TrailingComma: trailingComma,
+		Items:         items,
 	}
 }
 
-func (p *Parser) parsePipeAggregateGroupByItems() []*ast.PipeAggregateGroupByItem {
+func (p *Parser) parsePipeAggregateGroupByItems() ([]*ast.PipeAggregateGroupByItem, token.Pos) {
 	items := []*ast.PipeAggregateGroupByItem{p.parsePipeAggregateGroupByItem()}
 	for p.Token.Kind == "," {
+		comma := p.Token.Pos
 		p.nextToken()
 		switch p.Token.Kind {
 		case token.TokenEOF, ")", "|>", ";":
-			return items
+			return items, comma
 		}
 		items = append(items, p.parsePipeAggregateGroupByItem())
 	}
-	return items
+	return items, token.InvalidPos
 }
 
 func (p *Parser) parsePipeAggregateGroupByItem() *ast.PipeAggregateGroupByItem {
