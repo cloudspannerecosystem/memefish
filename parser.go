@@ -431,6 +431,8 @@ func (p *Parser) parsePipeOperator() ast.PipeOperator {
 	case p.Token.Kind == "AS":
 		p.nextToken()
 		return &ast.PipeAs{Pipe: pos, Alias: p.parseIdent()}
+	case p.Token.IsKeywordLike("AGGREGATE"):
+		return p.parsePipeAggregate(pos)
 	case p.Token.IsKeywordLike("DROP"):
 		p.nextToken()
 		columns := []*ast.Ident{p.parseIdent()}
@@ -468,6 +470,125 @@ func (p *Parser) parsePipeOperator() ast.PipeOperator {
 	default:
 		panic(p.errorfAtToken(&p.Token, "expected pipe operator name, but: %q", p.Token.AsString))
 	}
+}
+
+func (p *Parser) parsePipeAggregate(pipe token.Pos) *ast.PipeAggregate {
+	p.expectKeywordLike("AGGREGATE")
+
+	var items []*ast.PipeAggregateItem
+	trailingComma := token.InvalidPos
+	if p.Token.Kind != "GROUP" {
+		items, trailingComma = p.parsePipeAggregateItems()
+	}
+	groupBy := p.tryParsePipeAggregateGroupBy()
+
+	return &ast.PipeAggregate{
+		Pipe:          pipe,
+		TrailingComma: trailingComma,
+		Items:         items,
+		GroupBy:       groupBy,
+	}
+}
+
+func (p *Parser) parsePipeAggregateItems() ([]*ast.PipeAggregateItem, token.Pos) {
+	items := []*ast.PipeAggregateItem{p.parsePipeAggregateItem()}
+	for p.Token.Kind == "," {
+		comma := p.Token.Pos
+		p.nextToken()
+		switch p.Token.Kind {
+		case token.TokenEOF, ")", "|>", ";", "GROUP":
+			return items, comma
+		}
+		items = append(items, p.parsePipeAggregateItem())
+	}
+	return items, token.InvalidPos
+}
+
+func (p *Parser) parsePipeAggregateItem() *ast.PipeAggregateItem {
+	expr := p.parseExpr()
+	as := p.tryParseAsAlias(withOptionalAs)
+	dir, dirPos := p.tryParseDirection()
+	return &ast.PipeAggregateItem{
+		DirPos: dirPos,
+		Expr:   expr,
+		As:     as,
+		Dir:    dir,
+	}
+}
+
+func (p *Parser) tryParsePipeAggregateGroupBy() *ast.PipeAggregateGroupBy {
+	if p.Token.Kind != "GROUP" {
+		return nil
+	}
+
+	group := p.expect("GROUP").Pos
+	and := token.InvalidPos
+	order := token.InvalidPos
+	if p.Token.Kind == "AND" {
+		and = p.expect("AND").Pos
+		order = p.expect("ORDER").Pos
+	}
+	by := p.expect("BY").Pos
+
+	lparen := token.InvalidPos
+	rparen := token.InvalidPos
+	var items []*ast.PipeAggregateGroupByItem
+	trailingComma := token.InvalidPos
+	if and.Invalid() && p.lookaheadEmptyParens() {
+		lparen = p.expect("(").Pos
+		rparen = p.expect(")").Pos
+	} else {
+		items, trailingComma = p.parsePipeAggregateGroupByItems()
+	}
+
+	return &ast.PipeAggregateGroupBy{
+		Group:         group,
+		And:           and,
+		Order:         order,
+		By:            by,
+		Lparen:        lparen,
+		Rparen:        rparen,
+		TrailingComma: trailingComma,
+		Items:         items,
+	}
+}
+
+func (p *Parser) parsePipeAggregateGroupByItems() ([]*ast.PipeAggregateGroupByItem, token.Pos) {
+	items := []*ast.PipeAggregateGroupByItem{p.parsePipeAggregateGroupByItem()}
+	for p.Token.Kind == "," {
+		comma := p.Token.Pos
+		p.nextToken()
+		switch p.Token.Kind {
+		case token.TokenEOF, ")", "|>", ";":
+			return items, comma
+		}
+		items = append(items, p.parsePipeAggregateGroupByItem())
+	}
+	return items, token.InvalidPos
+}
+
+func (p *Parser) parsePipeAggregateGroupByItem() *ast.PipeAggregateGroupByItem {
+	expr := p.parseExpr()
+	as := p.tryParseAsAlias(withOptionalAs)
+	dir, dirPos := p.tryParseDirection()
+	return &ast.PipeAggregateGroupByItem{
+		DirPos: dirPos,
+		Expr:   expr,
+		As:     as,
+		Dir:    dir,
+	}
+}
+
+func (p *Parser) lookaheadEmptyParens() bool {
+	if p.Token.Kind != "(" {
+		return false
+	}
+
+	lexer := p.cloneLexer()
+	if err := lexer.NextToken(); err != nil {
+		return false
+	}
+	return lexer.Token.Kind == ")"
 }
 
 func (p *Parser) parsePipeSetItem() *ast.PipeSetItem {
