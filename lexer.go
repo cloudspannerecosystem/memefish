@@ -575,9 +575,7 @@ scan:
 					}
 					l.panicfAtPosition(token.Pos(l.pos+i-2), token.Pos(l.pos+i+size), "invalid escape sequence: invalid code point: U+%04X", u)
 				}
-				var buf [utf8.MaxRune]byte
-				n := utf8.EncodeRune(buf[:], rune(u))
-				content = append(content, buf[:n]...)
+				content = utf8.AppendRune(content, rune(u))
 				i += size
 			case '0', '1', '2', '3':
 				for j := range 2 {
