@@ -1,0 +1,81 @@
+--- select_hex_field.sql
+SELECT 0xA, p.0x FROM UNNEST([STRUCT(1 AS `0x`)]) AS p
+
+--- AST
+&ast.QueryStatement{
+  Query: &ast.Select{
+    Results: []ast.SelectItem{
+      &ast.ExprSelectItem{
+        Expr: &ast.IntLiteral{
+          ValuePos: 7,
+          ValueEnd: 10,
+          Base:     16,
+          Value:    "0xA",
+        },
+      },
+      &ast.ExprSelectItem{
+        Expr: &ast.Path{
+          Idents: []*ast.Ident{
+            &ast.Ident{
+              NamePos: 12,
+              NameEnd: 13,
+              Name:    "p",
+            },
+            &ast.Ident{
+              NamePos: 14,
+              NameEnd: 16,
+              Name:    "0x",
+            },
+          },
+        },
+      },
+    },
+    From: &ast.From{
+      From:   17,
+      Source: &ast.Unnest{
+        Unnest: 22,
+        Rparen: 48,
+        Expr:   &ast.ArrayLiteral{
+          Array:  -1,
+          Lbrack: 29,
+          Rbrack: 47,
+          Values: []ast.Expr{
+            &ast.TypelessStructLiteral{
+              Struct: 30,
+              Rparen: 46,
+              Values: []ast.TypelessStructLiteralArg{
+                &ast.Alias{
+                  Expr: &ast.IntLiteral{
+                    ValuePos: 37,
+                    ValueEnd: 38,
+                    Base:     10,
+                    Value:    "1",
+                  },
+                  As: &ast.AsAlias{
+                    As:    39,
+                    Alias: &ast.Ident{
+                      NamePos: 42,
+                      NameEnd: 46,
+                      Name:    "0x",
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        As: &ast.AsAlias{
+          As:    50,
+          Alias: &ast.Ident{
+            NamePos: 53,
+            NameEnd: 54,
+            Name:    "p",
+          },
+        },
+      },
+    },
+  },
+}
+
+--- SQL
+SELECT 0xA, p.`0x` FROM UNNEST([STRUCT(1 AS `0x`)]) AS p
