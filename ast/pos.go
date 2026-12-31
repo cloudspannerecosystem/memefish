@@ -1334,6 +1334,14 @@ func (c *ColumnDefaultExpr) End() token.Pos {
 	return posChoice(nodeEnd(wrapNode(c.OnUpdate)), posAdd(c.Rparen, 1))
 }
 
+func (c *ColumnOnUpdateDefaultExpr) Pos() token.Pos {
+	return nodePos(wrapNode(c.OnUpdate))
+}
+
+func (c *ColumnOnUpdateDefaultExpr) End() token.Pos {
+	return posAdd(c.Rparen, 1)
+}
+
 func (o *OnUpdate) Pos() token.Pos {
 	return o.On
 }
@@ -1595,7 +1603,7 @@ func (a *AlterColumnType) Pos() token.Pos {
 }
 
 func (a *AlterColumnType) End() token.Pos {
-	return posChoice(nodeEnd(wrapNode(a.GeneratedExpr)), nodeEnd(wrapNode(a.DefaultExpr)), posAdd(a.Null, 4), nodeEnd(wrapNode(a.Type)))
+	return posChoice(nodeEnd(wrapNode(a.GeneratedExpr)), nodeEnd(wrapNode(a.OnUpdateDefaultExpr)), nodeEnd(wrapNode(a.DefaultExpr)), posAdd(a.Null, 4), nodeEnd(wrapNode(a.Type)))
 }
 
 func (a *AlterColumnSetOptions) Pos() token.Pos {
