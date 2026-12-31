@@ -495,6 +495,11 @@ scan:
 
 			if raw {
 				content = append(content, '\\', c)
+				// A backslash protects the whole CRLF in a raw literal.
+				if c == '\r' && l.peekIs(i, '\n') {
+					content = append(content, '\n')
+					i++
+				}
 				continue
 			}
 
