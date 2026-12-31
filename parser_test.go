@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -21,6 +22,45 @@ import (
 )
 
 var update = flag.Bool("update-snapshots", false, "update snapshot files")
+
+func TestMain(m *testing.M) {
+	flag.Parse()
+	// testParser clears each snapshot directory before Go filters the fixture subtests.
+	if *update && (flag.Lookup("test.run").Value.String() != "" || flag.Lookup("test.skip").Value.String() != "") {
+		fmt.Fprintln(os.Stderr, "-update-snapshots cannot be used with -run or -skip; run make update-snapshots without filters")
+		os.Exit(2)
+	}
+	os.Exit(m.Run())
+}
+
+func TestFilteredSnapshotUpdate(t *testing.T) {
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Neither child should run this test again, even if the guard regresses.
+	for _, filter := range []string{"-test.run=^TestParseQuery$/one", "-test.skip=^" + t.Name() + "$"} {
+		t.Run(filter, func(t *testing.T) {
+			dir := t.TempDir()
+			path := filepath.Join(dir, "testdata", "snapshots", "query", "two.sql.txt")
+			if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(path, []byte("keep"), 0644); err != nil {
+				t.Fatal(err)
+			}
+
+			cmd := exec.Command(exe, "-update-snapshots", filter)
+			cmd.Dir = dir
+			if out, err := cmd.CombinedOutput(); err == nil || !bytes.Contains(out, []byte("make update-snapshots")) {
+				t.Errorf("expected update to be rejected with instructions, got %v: %s", err, out)
+			}
+			if got, err := os.ReadFile(path); err != nil || string(got) != "keep" {
+				t.Errorf("unrelated snapshot changed: got %q, %v", got, err)
+			}
+		})
+	}
+}
 
 func errorMessages(err error) []string {
 	list, ok := err.(memefish.MultiError)
