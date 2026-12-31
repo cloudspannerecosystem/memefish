@@ -4829,6 +4829,11 @@ func (p *Parser) parseDropFunction(pos token.Pos) *ast.DropFunction {
 }
 
 func (p *Parser) tryParseDeterminism() ast.Determinism {
+	if p.Token.IsKeywordLike("VOLATILE") {
+		p.nextToken()
+		return ast.DeterminismVolatile
+	}
+
 	if p.Token.IsKeywordLike("DETERMINISTIC") {
 		p.nextToken()
 		return ast.DeterminismDeterministic

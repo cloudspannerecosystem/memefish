@@ -154,6 +154,7 @@ type Determinism string
 const (
 	DeterminismDeterministic    Determinism = "DETERMINISTIC"
 	DeterminismNotDeterministic Determinism = "NOT DETERMINISTIC"
+	DeterminismVolatile         Determinism = "VOLATILE"
 )
 
 type InsertOrType string

@@ -1,0 +1,1 @@
+CREATE FUNCTION app.f(x INT64) RETURNS INT64 VOLATILE LANGUAGE REMOTE OPTIONS (endpoint='https://example.com')
