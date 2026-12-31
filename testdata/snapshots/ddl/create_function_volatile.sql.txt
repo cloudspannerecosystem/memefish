@@ -1,0 +1,62 @@
+--- create_function_volatile.sql
+CREATE FUNCTION app.f(x INT64) RETURNS INT64 VOLATILE LANGUAGE REMOTE OPTIONS (endpoint='https://example.com')
+
+--- AST
+&ast.CreateFunction{
+  As:       -1,
+  RparenAs: -1,
+  Name:     &ast.Path{
+    Idents: []*ast.Ident{
+      &ast.Ident{
+        NamePos: 16,
+        NameEnd: 19,
+        Name:    "app",
+      },
+      &ast.Ident{
+        NamePos: 20,
+        NameEnd: 21,
+        Name:    "f",
+      },
+    },
+  },
+  Params: []*ast.FunctionParam{
+    &ast.FunctionParam{
+      Name: &ast.Ident{
+        NamePos: 22,
+        NameEnd: 23,
+        Name:    "x",
+      },
+      Type: &ast.ScalarSchemaType{
+        NamePos: 24,
+        Name:    "INT64",
+      },
+    },
+  },
+  ReturnType: &ast.ScalarSchemaType{
+    NamePos: 39,
+    Name:    "INT64",
+  },
+  Determinism: "VOLATILE",
+  Language:    "REMOTE",
+  Options:     &ast.Options{
+    Options: 70,
+    Rparen:  109,
+    Records: []*ast.OptionsDef{
+      &ast.OptionsDef{
+        Name: &ast.Ident{
+          NamePos: 79,
+          NameEnd: 87,
+          Name:    "endpoint",
+        },
+        Value: &ast.StringLiteral{
+          ValuePos: 88,
+          ValueEnd: 109,
+          Value:    "https://example.com",
+        },
+      },
+    },
+  },
+}
+
+--- SQL
+CREATE FUNCTION app.f (x INT64) RETURNS INT64 VOLATILE LANGUAGE REMOTE OPTIONS (endpoint = "https://example.com")

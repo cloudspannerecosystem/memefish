@@ -1,0 +1,1 @@
+CREATE FUNCTION app.g(x INT64) RETURNS INT64 VOLATILE REMOTE OPTIONS (endpoint='https://example.com')
