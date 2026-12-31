@@ -155,6 +155,7 @@ type PipeOperator interface {
 func (PipeSelect) isPipeOperator() {}
 func (PipeWhere) isPipeOperator()  {}
 func (PipeAs) isPipeOperator()     {}
+func (PipeExtend) isPipeOperator() {}
 func (PipeDrop) isPipeOperator()   {}
 func (PipeSet) isPipeOperator()    {}
 func (PipeLimit) isPipeOperator()  {}
@@ -1199,6 +1200,19 @@ type PipeAs struct {
 
 	Pipe  token.Pos // position of "|>"
 	Alias *Ident
+}
+
+// PipeExtend is EXTEND pipe operator node.
+//
+//	|> EXTEND {{.Results | sqlJoin ", "}}
+type PipeExtend struct {
+	// pos = Pipe
+	// end = TrailingComma + 1 || Results[$].end
+
+	Pipe          token.Pos // position of "|>"
+	TrailingComma token.Pos // position of trailing ",", optional
+
+	Results []SelectItem // len(Results) > 0; excludes Star
 }
 
 // PipeDrop is DROP pipe operator node.
