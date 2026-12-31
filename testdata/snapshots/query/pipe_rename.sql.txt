@@ -38,8 +38,9 @@ SELECT * FROM (
           },
           PipeOperators: []ast.PipeOperator{
             &ast.PipeRename{
-              Pipe:  42,
-              Items: []*ast.PipeRenameItem{
+              Pipe:          42,
+              TrailingComma: 97,
+              Items:         []*ast.PipeRenameItem{
                 &ast.PipeRenameItem{
                   Old: &ast.Ident{
                     NamePos: 52,

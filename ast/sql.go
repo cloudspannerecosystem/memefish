@@ -344,6 +344,8 @@ func (p *PipeRenameItem) SQL() string {
 	return p.Old.SQL() + " " + strOpt(!p.As.Invalid(), "AS ") + p.New.SQL()
 }
 
+func (p *PipeDrop) SQL() string { return "|> DROP " + sqlJoin(p.Columns, ", ") }
+
 func (p *PipeSet) SQL() string { return "|> SET " + sqlJoin(p.Items, ", ") }
 
 func (p *PipeSetItem) SQL() string { return p.Column.SQL() + " = " + p.Expr.SQL() }

@@ -339,7 +339,7 @@ func (p *PipeRename) Pos() token.Pos {
 }
 
 func (p *PipeRename) End() token.Pos {
-	return nodeEnd(nodeSliceLast(p.Items))
+	return posChoice(posAdd(p.TrailingComma, 1), nodeEnd(nodeSliceLast(p.Items)))
 }
 
 func (p *PipeRenameItem) Pos() token.Pos {
@@ -348,6 +348,14 @@ func (p *PipeRenameItem) Pos() token.Pos {
 
 func (p *PipeRenameItem) End() token.Pos {
 	return nodeEnd(wrapNode(p.New))
+}
+
+func (p *PipeDrop) Pos() token.Pos {
+	return p.Pipe
+}
+
+func (p *PipeDrop) End() token.Pos {
+	return nodeEnd(nodeSliceLast(p.Columns))
 }
 
 func (p *PipeSet) Pos() token.Pos {

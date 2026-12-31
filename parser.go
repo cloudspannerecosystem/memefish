@@ -434,17 +434,36 @@ func (p *Parser) parsePipeOperator() ast.PipeOperator {
 	case p.Token.IsKeywordLike("RENAME"):
 		p.nextToken()
 		items := []*ast.PipeRenameItem{p.parsePipeRenameItem()}
+		trailingComma := token.InvalidPos
+		for p.Token.Kind == "," {
+			comma := p.Token.Pos
+			p.nextToken()
+			// Pipe operators permit a trailing comma before a closing parenthesis, next pipe, statement separator, or EOF.
+			if p.Token.Kind == ")" || p.Token.Kind == "|>" || p.Token.Kind == ";" || p.Token.Kind == token.TokenEOF {
+				trailingComma = comma
+				break
+			}
+			items = append(items, p.parsePipeRenameItem())
+		}
+		return &ast.PipeRename{
+			Pipe:          pos,
+			TrailingComma: trailingComma,
+			Items:         items,
+		}
+	case p.Token.IsKeywordLike("DROP"):
+		p.nextToken()
+		columns := []*ast.Ident{p.parseIdent()}
 		for p.Token.Kind == "," {
 			p.nextToken()
 			// Pipe operators permit a trailing comma before a closing parenthesis, next pipe, statement separator, or EOF.
 			if p.Token.Kind == ")" || p.Token.Kind == "|>" || p.Token.Kind == ";" || p.Token.Kind == token.TokenEOF {
 				break
 			}
-			items = append(items, p.parsePipeRenameItem())
+			columns = append(columns, p.parseIdent())
 		}
-		return &ast.PipeRename{
-			Pipe:  pos,
-			Items: items,
+		return &ast.PipeDrop{
+			Pipe:    pos,
+			Columns: columns,
 		}
 	case p.Token.Kind == "SET":
 		p.nextToken()
