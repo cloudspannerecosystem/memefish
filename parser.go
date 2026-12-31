@@ -407,8 +407,8 @@ func (p *Parser) parseQueryStatementInternal(hint *ast.Hint) (stmt *ast.QuerySta
 
 func (p *Parser) parsePipeOperator() ast.PipeOperator {
 	pos := p.expect("|>").Pos
-	switch p.Token.Kind {
-	case "SELECT":
+	switch {
+	case p.Token.Kind == "SELECT":
 		p.nextToken()
 
 		allOrDistinct := p.tryParseAllOrDistinct()
@@ -421,17 +421,32 @@ func (p *Parser) parsePipeOperator() ast.PipeOperator {
 			As:            as,
 			Results:       results,
 		}
-	case "WHERE":
+	case p.Token.Kind == "WHERE":
 		p.nextToken()
 		expr := p.parseExpr()
 		return &ast.PipeWhere{
 			Pipe: pos,
 			Expr: expr,
 		}
-	case "AS":
+	case p.Token.Kind == "AS":
 		p.nextToken()
 		return &ast.PipeAs{Pipe: pos, Alias: p.parseIdent()}
-	case "SET":
+	case p.Token.IsKeywordLike("DROP"):
+		p.nextToken()
+		columns := []*ast.Ident{p.parseIdent()}
+		for p.Token.Kind == "," {
+			p.nextToken()
+			// Pipe operators permit a trailing comma before a closing parenthesis, next pipe, statement separator, or EOF.
+			if p.Token.Kind == ")" || p.Token.Kind == "|>" || p.Token.Kind == ";" || p.Token.Kind == token.TokenEOF {
+				break
+			}
+			columns = append(columns, p.parseIdent())
+		}
+		return &ast.PipeDrop{
+			Pipe:    pos,
+			Columns: columns,
+		}
+	case p.Token.Kind == "SET":
 		p.nextToken()
 		items := []*ast.PipeSetItem{p.parsePipeSetItem()}
 		for p.Token.Kind == "," {
@@ -442,11 +457,8 @@ func (p *Parser) parsePipeOperator() ast.PipeOperator {
 			}
 			items = append(items, p.parsePipeSetItem())
 		}
-		return &ast.PipeSet{
-			Pipe:  pos,
-			Items: items,
-		}
-	case "LIMIT":
+		return &ast.PipeSet{Pipe: pos, Items: items}
+	case p.Token.Kind == "LIMIT":
 		p.nextToken()
 		return &ast.PipeLimit{
 			Pipe:   pos,
@@ -727,7 +739,7 @@ func (p *Parser) tryParseSelectAs() ast.SelectAs {
 			As:     pos,
 			Struct: structPos,
 		}
-	case p.Token.IsKeywordLike("VALUE"):
+	case p.lookaheadSelectAsValue():
 		valuePos := p.expectKeywordLike("VALUE").Pos
 		return &ast.AsValue{
 			As:    pos,
@@ -740,6 +752,16 @@ func (p *Parser) tryParseSelectAs() ast.SelectAs {
 			TypeName: namedType,
 		}
 	}
+}
+
+func (p *Parser) lookaheadSelectAsValue() bool {
+	if !p.Token.IsKeywordLike("VALUE") {
+		return false
+	}
+
+	lexer := p.cloneLexer()
+	lexer.nextToken(true)
+	return lexer.Token.Kind != "."
 }
 
 func (p *Parser) parseSelectResults() []ast.SelectItem {
@@ -1161,12 +1183,12 @@ func (p *Parser) parseTableExpr(toplevel bool) ast.TableExpr {
 
 		var method ast.JoinMethod
 		if op != ast.CommaJoin {
-			switch {
-			case p.Token.Kind == "HASH":
+			switch p.Token.Kind {
+			case "HASH":
 				p.nextToken()
 				method = ast.HashJoinMethod
 				needJoin = true
-			case p.Token.IsKeywordLike("LOOKUP"):
+			case "LOOKUP":
 				p.nextToken()
 				method = ast.LookupJoinMethod
 				needJoin = true
@@ -2996,18 +3018,18 @@ func (p *Parser) lookaheadSubQuery() bool {
 	}
 
 	p.nextToken()
-	// (SELECT ... indicates subquery.
-	if p.Token.Kind == "SELECT" {
+	// SELECT and FROM can both start a query.
+	if p.Token.Kind == "SELECT" || p.Token.Kind == "FROM" {
 		return true
 	}
 
-	// ((...(SELECT maybe indicate subquery.
+	// Nested SELECT or FROM queries may also indicate a subquery.
 	nest := 0
 	for p.Token.Kind == "(" {
 		nest++
 		p.nextToken()
 	}
-	if nest == 0 || p.Token.Kind != "SELECT" {
+	if nest == 0 || (p.Token.Kind != "SELECT" && p.Token.Kind != "FROM") {
 		return false
 	}
 
@@ -3860,7 +3882,7 @@ func (p *Parser) parseAlterQueue(pos token.Pos) *ast.AlterQueue {
 				Options: p.parseOptions(),
 			}
 		case p.Token.Kind == "ON":
-			onDelete, end := p.parseOnDeleteAction()
+			onDelete, end := p.parseOnDeleteAction(false)
 
 			alteration = &ast.SetOnDelete{
 				Set:         set,
@@ -3878,7 +3900,7 @@ func (p *Parser) parseAlterQueue(pos token.Pos) *ast.AlterQueue {
 			}
 
 			table := p.parsePath()
-			onDelete, end := p.tryParseOnDeleteAction()
+			onDelete, end := p.tryParseOnDeleteAction(false)
 
 			alteration = &ast.SetInterleaveIn{
 				Set:         set,
@@ -4102,7 +4124,7 @@ func (p *Parser) parseForeignKey() *ast.ForeignKey {
 	refColumns := parseCommaSeparatedList(p, p.parseIdent)
 	rparen := p.expect(")").Pos
 
-	onDelete, onDeleteEnd := p.tryParseOnDeleteAction()
+	onDelete, onDeleteEnd := p.tryParseOnDeleteAction(true)
 
 	enforced := token.InvalidPos
 	var enforcement ast.Enforcement
@@ -4273,7 +4295,7 @@ func (p *Parser) tryParseCluster() *ast.Cluster {
 
 	name := p.parsePath()
 
-	onDelete, onDeleteEnd := p.tryParseOnDeleteAction()
+	onDelete, onDeleteEnd := p.tryParseOnDeleteAction(false)
 
 	return &ast.Cluster{
 		Comma:       pos,
@@ -4325,17 +4347,17 @@ func (p *Parser) parseRowDeletionPolicy() *ast.RowDeletionPolicy {
 	}
 }
 
-func (p *Parser) tryParseOnDeleteAction() (onDelete ast.OnDeleteAction, onDeleteEnd token.Pos) {
+func (p *Parser) tryParseOnDeleteAction(allowSetNull bool) (onDelete ast.OnDeleteAction, onDeleteEnd token.Pos) {
 	onDeleteEnd = token.InvalidPos
 	if p.Token.Kind != "ON" {
 		return
 	}
 
-	onDelete, onDeleteEnd = p.parseOnDeleteAction()
+	onDelete, onDeleteEnd = p.parseOnDeleteAction(allowSetNull)
 	return
 }
 
-func (p *Parser) parseOnDeleteAction() (onDelete ast.OnDeleteAction, onDeleteEnd token.Pos) {
+func (p *Parser) parseOnDeleteAction(allowSetNull bool) (onDelete ast.OnDeleteAction, onDeleteEnd token.Pos) {
 	p.expect("ON")
 	p.expectKeywordLike("DELETE")
 	switch p.Token.Kind {
@@ -4346,8 +4368,21 @@ func (p *Parser) parseOnDeleteAction() (onDelete ast.OnDeleteAction, onDeleteEnd
 		p.nextToken()
 		onDeleteEnd = p.expectKeywordLike("ACTION").End
 		onDelete = ast.OnDeleteNoAction
+	case "SET":
+		// SET NULL is a foreign-key action, not an interleaving action.
+		if allowSetNull {
+			p.nextToken()
+			onDeleteEnd = p.expect("NULL").End
+			onDelete = ast.OnDeleteSetNull
+			break
+		}
+		fallthrough
 	default:
-		p.panicfAtToken(&p.Token, "expected token: NO, <ident>, but: %s", p.Token.Kind)
+		expected := "NO, <ident>"
+		if allowSetNull {
+			expected = "NO, SET, <ident>"
+		}
+		p.panicfAtToken(&p.Token, "expected token: %s, but: %s", expected, p.Token.Kind)
 	}
 	return
 }
@@ -4422,6 +4457,50 @@ func (p *Parser) parseCreateVectorIndex(pos token.Pos) *ast.CreateVectorIndex {
 	}
 }
 
+// INTERLEAVE can be a column name in either PARTITION BY or ORDER BY.
+// Only ", INTERLEAVE IN" starts the clause.
+func (p *Parser) lookaheadSearchIndexInterleave() bool {
+	lexer := p.cloneLexer()
+	lexer.nextToken(false)
+	if !lexer.Token.IsKeywordLike("INTERLEAVE") {
+		return false
+	}
+
+	lexer.nextToken(false)
+	return lexer.Token.Kind == "IN"
+}
+
+func (p *Parser) tryParseSearchIndexOrderBy() *ast.OrderBy {
+	if p.Token.Kind != "ORDER" {
+		return nil
+	}
+
+	pos := p.expect("ORDER").Pos
+	p.expect("BY")
+
+	items := []*ast.OrderByItem{p.parseSearchIndexOrderByItem()}
+	for p.Token.Kind == "," && !p.lookaheadSearchIndexInterleave() {
+		p.nextToken()
+		items = append(items, p.parseSearchIndexOrderByItem())
+	}
+
+	return &ast.OrderBy{
+		Order: pos,
+		Items: items,
+	}
+}
+
+func (p *Parser) parseSearchIndexOrderByItem() *ast.OrderByItem {
+	name := p.parseIdent()
+	dir, dirPos := p.tryParseDirection()
+
+	return &ast.OrderByItem{
+		DirPos: dirPos,
+		Expr:   name,
+		Dir:    dir,
+	}
+}
+
 func (p *Parser) parseCreateSearchIndex(pos token.Pos) *ast.CreateSearchIndex {
 	p.expectKeywordLike("SEARCH")
 	p.expectKeywordLike("INDEX")
@@ -4440,10 +4519,14 @@ func (p *Parser) parseCreateSearchIndex(pos token.Pos) *ast.CreateSearchIndex {
 	if p.Token.Kind == "PARTITION" {
 		p.nextToken()
 		p.expect("BY")
-		partitionColumns = parseCommaSeparatedList(p, p.parseIdent)
+		partitionColumns = []*ast.Ident{p.parseIdent()}
+		for p.Token.Kind == "," && !p.lookaheadSearchIndexInterleave() {
+			p.nextToken()
+			partitionColumns = append(partitionColumns, p.parseIdent())
+		}
 	}
 
-	orderBy := p.tryParseOrderBy()
+	orderBy := p.tryParseSearchIndexOrderBy()
 	where := p.tryParseWhere()
 	interleave := p.tryParseInterleaveIn()
 
@@ -5029,7 +5112,7 @@ func (p *Parser) parseAlterTableSet() ast.TableAlteration {
 	pos := p.expect("SET").Pos
 	switch {
 	case p.Token.Kind == "ON":
-		onDelete, onDeleteEnd := p.parseOnDeleteAction()
+		onDelete, onDeleteEnd := p.parseOnDeleteAction(false)
 
 		return &ast.SetOnDelete{
 			Set:         pos,
@@ -5053,7 +5136,7 @@ func (p *Parser) parseAlterTableSet() ast.TableAlteration {
 		}
 
 		tableName := p.parsePath()
-		onDelete, onDeleteEnd := p.tryParseOnDeleteAction()
+		onDelete, onDeleteEnd := p.tryParseOnDeleteAction(false)
 
 		return &ast.SetInterleaveIn{
 			Set:         pos,
@@ -5947,10 +6030,12 @@ func (p *Parser) parsePropertyGraphElementLabel() ast.PropertyGraphElementLabel 
 	if p.Token.Kind == "DEFAULT" {
 		def := p.expect("DEFAULT").Pos
 		label := p.expectKeywordLike("LABEL").Pos
+		options := p.tryParsePropertyGraphOptions()
 
 		return &ast.PropertyGraphElementLabelDefaultLabel{
 			Default: def,
 			Label:   label,
+			Options: options,
 		}
 	}
 
@@ -6030,8 +6115,9 @@ func (p *Parser) parsePropertyGraphDerivedProperty() *ast.PropertyGraphDerivedPr
 	}
 
 	return &ast.PropertyGraphDerivedProperty{
-		Expr:  expr,
-		Alias: name,
+		Expr:    expr,
+		Alias:   name,
+		Options: p.tryParsePropertyGraphOptions(),
 	}
 }
 
@@ -7250,7 +7336,7 @@ skip:
 				break skip
 			}
 			nesting -= 1
-		case ",", "AS", "FROM", "GROUP", "HAVING", "ORDER", "LIMIT", "OFFSET", "AT", "UNION", "INTERSECT", "EXCEPT":
+		case ",", "AS", "FROM", "GROUP", "HAVING", "ORDER", "LIMIT", "AT", "UNION", "INTERSECT", "EXCEPT":
 			if nesting == 0 {
 				break skip
 			}

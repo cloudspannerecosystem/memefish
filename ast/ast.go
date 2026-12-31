@@ -42,9 +42,6 @@ package ast
 //   - Each node interface (except for Node) must have isXXX method (XXX is a name of the interface itself).
 //   - `isXXX` methods must be defined after the interface definition
 //     and the receiver must be the non-pointer node struct type.
-//   - Interfaces used as struct field types must be declared before those structs.
-//     Single-pass `make gen` / astcatalog classifies field types by names seen so far;
-//     a forward-referenced interface is treated as a non-node type and dropped from walkers.
 //   - Each node struct must have pos and end comments.
 //   - Each node struct must have template lines in its doc comment.
 //   - The fields of each node must be ordered by the position.
@@ -158,6 +155,7 @@ type PipeOperator interface {
 func (PipeSelect) isPipeOperator() {}
 func (PipeWhere) isPipeOperator()  {}
 func (PipeAs) isPipeOperator()     {}
+func (PipeDrop) isPipeOperator()   {}
 func (PipeSet) isPipeOperator()    {}
 func (PipeLimit) isPipeOperator()  {}
 
@@ -891,6 +889,7 @@ type AsValue struct {
 }
 
 // AsTypeName represents AS typename node in SELECT clause.
+// A single-component type named VALUE needs quotes to distinguish it from AS VALUE.
 //
 //	AS {{.TypeName | sql}}
 type AsTypeName struct {
@@ -1200,6 +1199,18 @@ type PipeAs struct {
 
 	Pipe  token.Pos // position of "|>"
 	Alias *Ident
+}
+
+// PipeDrop is DROP pipe operator node.
+//
+//	|> DROP {{.Columns | sqlJoin ", "}}
+type PipeDrop struct {
+	// pos = Pipe
+	// end = Columns[$].end
+
+	Pipe token.Pos // position of "|>"
+
+	Columns []*Ident // len(Columns) > 0
 }
 
 // PipeSet is SET pipe operator node.
@@ -4289,7 +4300,7 @@ type CreateSearchIndex struct {
 	Rparen           token.Pos     // position of ")" after TokenListPart
 	Storing          *Storing      // optional
 	PartitionColumns []*Ident      // optional
-	OrderBy          *OrderBy      // optional
+	OrderBy          *OrderBy      // optional; each item has an *Ident as Expr and no Collate
 	Where            *Where        // optional
 	Interleave       *InterleaveIn // optional
 	Options          *Options      // optional
@@ -4489,13 +4500,14 @@ type PropertyGraphElementLabelLabelName struct {
 
 // PropertyGraphElementLabelDefaultLabel represents DEFAULT LABEL node.
 //
-//	DEFAULT LABEL
+//	DEFAULT LABEL {{.Options | sqlOpt}}
 type PropertyGraphElementLabelDefaultLabel struct {
 	// pos = Default
-	// end = Label + 5
+	// end = Options.end || Label + 5
 
 	Default token.Pos
 	Label   token.Pos
+	Options *Options // optional
 }
 
 // PropertyGraphNodeElementKey is a wrapper of PropertyGraphElementKey to implement PropertyGraphElementKeys
@@ -4611,12 +4623,14 @@ type PropertyGraphDerivedPropertyList struct {
 // PropertyGraphDerivedProperty represents an expression that defines a property and can optionally reference the input table columns.
 //
 //	{{.Expr | sql}} {{if .Alias}}AS {{.Alias | sql}}{{end}}
+//	{{.Options | sqlOpt}}
 type PropertyGraphDerivedProperty struct {
 	// pos = Expr.pos
-	// end = (Alias ?? Expr).end
+	// end = (Options ?? Alias ?? Expr).end
 
-	Expr  Expr
-	Alias *Ident // optional
+	Expr    Expr
+	Alias   *Ident   // optional
+	Options *Options // optional
 }
 
 // DynamicLabel represents DYNAMIC LABEL clause in CREATE PROPERTY GRAPH statement.
@@ -5488,9 +5502,6 @@ func (GQLLabelUnaryExpr) isGQLLabelExpression()  {}
 func (GQLLabelParenExpr) isGQLLabelExpression()  {}
 
 // IsLabeledExpr is IS LABELED expression node.
-//
-// It is declared after GQLLabelExpression because the AST generators resolve
-// field interfaces in declaration order.
 //
 //	{{.Left | sql}} IS {{if .Not}}NOT {{end}}LABELED {{.Label | sql}}
 type IsLabeledExpr struct {

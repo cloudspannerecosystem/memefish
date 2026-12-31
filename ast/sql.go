@@ -237,7 +237,13 @@ func (a *AsStruct) SQL() string { return "AS STRUCT" }
 
 func (a *AsValue) SQL() string { return "AS VALUE" }
 
-func (a *AsTypeName) SQL() string { return "AS " + a.TypeName.SQL() }
+func (a *AsTypeName) SQL() string {
+	path := a.TypeName.Path
+	if len(path) == 1 && strings.EqualFold(path[0].Name, "VALUE") {
+		return "AS `" + path[0].Name + "`"
+	}
+	return "AS " + a.TypeName.SQL()
+}
 
 func (f *FromQuery) SQL() string {
 	return f.From.SQL()
@@ -331,6 +337,8 @@ func (p *PipeWhere) SQL() string {
 }
 
 func (p *PipeAs) SQL() string { return "|> AS " + p.Alias.SQL() }
+
+func (p *PipeDrop) SQL() string { return "|> DROP " + sqlJoin(p.Columns, ", ") }
 
 func (p *PipeSet) SQL() string { return "|> SET " + sqlJoin(p.Items, ", ") }
 
@@ -1410,7 +1418,9 @@ func (p *PropertyGraphLabelAndProperties) SQL() string {
 
 func (p *PropertyGraphElementLabelLabelName) SQL() string { return "LABEL " + p.Name.SQL() }
 
-func (p *PropertyGraphElementLabelDefaultLabel) SQL() string { return "DEFAULT LABEL" }
+func (p *PropertyGraphElementLabelDefaultLabel) SQL() string {
+	return "DEFAULT LABEL" + sqlOpt(" ", p.Options, "")
+}
 
 func (p *PropertyGraphNodeElementKey) SQL() string { return p.Key.SQL() }
 
@@ -1450,7 +1460,7 @@ func (p *PropertyGraphDerivedPropertyList) SQL() string {
 }
 
 func (p *PropertyGraphDerivedProperty) SQL() string {
-	return p.Expr.SQL() + sqlOpt(" AS ", p.Alias, "")
+	return p.Expr.SQL() + sqlOpt(" AS ", p.Alias, "") + sqlOpt(" ", p.Options, "")
 }
 
 func (p *PropertyGraphDynamicLabel) SQL() string {
