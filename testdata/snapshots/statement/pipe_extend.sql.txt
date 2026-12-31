@@ -40,8 +40,9 @@ SELECT * FROM (
           },
           PipeOperators: []ast.PipeOperator{
             &ast.PipeExtend{
-              Pipe:    42,
-              Results: []ast.SelectItem{
+              Pipe:          42,
+              TrailingComma: -1,
+              Results:       []ast.SelectItem{
                 &ast.ExprSelectItem{
                   Expr: &ast.Ident{
                     NamePos: 52,
@@ -82,8 +83,9 @@ SELECT * FROM (
               },
             },
             &ast.PipeExtend{
-              Pipe:    111,
-              Results: []ast.SelectItem{
+              Pipe:          111,
+              TrailingComma: -1,
+              Results:       []ast.SelectItem{
                 &ast.Alias{
                   Expr: &ast.CallExpr{
                     Rparen: 139,
@@ -118,8 +120,9 @@ SELECT * FROM (
               },
             },
             &ast.PipeExtend{
-              Pipe:    165,
-              Results: []ast.SelectItem{
+              Pipe:          165,
+              TrailingComma: 242,
+              Results:       []ast.SelectItem{
                 &ast.DotStar{
                   Star: 183,
                   Expr: &ast.Ident{

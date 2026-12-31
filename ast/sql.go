@@ -342,6 +342,8 @@ func (p *PipeExtend) SQL() string {
 	return "|> EXTEND " + sqlJoin(p.Results, ", ")
 }
 
+func (p *PipeDrop) SQL() string { return "|> DROP " + sqlJoin(p.Columns, ", ") }
+
 func (p *PipeSet) SQL() string { return "|> SET " + sqlJoin(p.Items, ", ") }
 
 func (p *PipeSetItem) SQL() string { return p.Column.SQL() + " = " + p.Expr.SQL() }

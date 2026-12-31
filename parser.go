@@ -434,17 +434,36 @@ func (p *Parser) parsePipeOperator() ast.PipeOperator {
 	case p.Token.IsKeywordLike("EXTEND"):
 		p.nextToken()
 		results := []ast.SelectItem{p.parsePipeExtendItem()}
+		trailingComma := token.InvalidPos
+		for p.Token.Kind == "," {
+			comma := p.Token.Pos
+			p.nextToken()
+			// Pipe operators permit a trailing comma before a closing parenthesis, next pipe, statement separator, or EOF.
+			if p.Token.Kind == ")" || p.Token.Kind == "|>" || p.Token.Kind == ";" || p.Token.Kind == token.TokenEOF {
+				trailingComma = comma
+				break
+			}
+			results = append(results, p.parsePipeExtendItem())
+		}
+		return &ast.PipeExtend{
+			Pipe:          pos,
+			TrailingComma: trailingComma,
+			Results:       results,
+		}
+	case p.Token.IsKeywordLike("DROP"):
+		p.nextToken()
+		columns := []*ast.Ident{p.parseIdent()}
 		for p.Token.Kind == "," {
 			p.nextToken()
 			// Pipe operators permit a trailing comma before a closing parenthesis, next pipe, statement separator, or EOF.
 			if p.Token.Kind == ")" || p.Token.Kind == "|>" || p.Token.Kind == ";" || p.Token.Kind == token.TokenEOF {
 				break
 			}
-			results = append(results, p.parsePipeExtendItem())
+			columns = append(columns, p.parseIdent())
 		}
-		return &ast.PipeExtend{
+		return &ast.PipeDrop{
 			Pipe:    pos,
-			Results: results,
+			Columns: columns,
 		}
 	case p.Token.Kind == "SET":
 		p.nextToken()
