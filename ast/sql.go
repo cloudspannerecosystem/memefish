@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/cloudspannerecosystem/memefish/char"
 	"github.com/cloudspannerecosystem/memefish/token"
 )
 
@@ -1335,7 +1336,33 @@ func (d *DropFunction) SQL() string {
 }
 
 func (c *CreateModelColumn) SQL() string {
-	return c.Name.SQL() + " " + c.DataType.SQL() + sqlOpt(" ", c.Options, "")
+	return c.Name.SQL() + " " + modelTypeSQL(c.DataType) + sqlOpt(" ", c.Options, "")
+}
+
+// Model schemas share STRUCT and ARRAY nodes with query types, but the DDL
+// parser treats built-in type names as complete types even before a dot.
+func modelTypeSQL(t Node) string {
+	switch t := t.(type) {
+	case *StructType:
+		fields := make([]string, len(t.Fields))
+		for i, f := range t.Fields {
+			fields[i] = sqlOpt("", f.Ident, " ") + modelTypeSQL(f.Type)
+		}
+		return "STRUCT<" + strings.Join(fields, ", ") + ">"
+	case *ArraySchemaType:
+		return t.sqlWithItem(modelTypeSQL(t.Item))
+	case *ArrayType:
+		return "ARRAY<" + modelTypeSQL(t.Item) + ">"
+	case *NamedType:
+		if len(t.Path) == 0 {
+			return t.SQL()
+		}
+		switch char.ToUpper(t.Path[0].Name) {
+		case "BOOL", "BYTES", "DATE", "FLOAT32", "FLOAT64", "INT64", "JSON", "NUMERIC", "STRING", "TIMESTAMP", "TOKENLIST":
+			return "`" + t.Path[0].Name + "`" + strOpt(len(t.Path) > 1, "."+sqlJoin(t.Path[1:], "."))
+		}
+	}
+	return t.SQL()
 }
 
 func (c *CreateModelInputOutput) SQL() string {
@@ -1489,7 +1516,11 @@ func (s *SizedSchemaType) SQL() string {
 }
 
 func (a *ArraySchemaType) SQL() string {
-	return "ARRAY<" + a.Item.SQL() + ">" + strOpt(len(a.NamedArgs) > 0, "("+sqlJoin(a.NamedArgs, ", ")+")")
+	return a.sqlWithItem(a.Item.SQL())
+}
+
+func (a *ArraySchemaType) sqlWithItem(itemSQL string) string {
+	return "ARRAY<" + itemSQL + ">" + strOpt(len(a.NamedArgs) > 0, "("+sqlJoin(a.NamedArgs, ", ")+")")
 }
 
 // ================================================================================
