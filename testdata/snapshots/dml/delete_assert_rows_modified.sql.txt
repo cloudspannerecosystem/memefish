@@ -24,8 +24,9 @@ DELETE FROM UserTasks WHERE UserId = @userId AND MessageId = @messageId ASSERT_R
           Name:    "UserId",
         },
         Right: &ast.Param{
-          Atmark: 37,
-          Name:   "userId",
+          Atmark:  37,
+          NameEnd: 44,
+          Name:    "userId",
         },
       },
       Right: &ast.BinaryExpr{
@@ -36,8 +37,9 @@ DELETE FROM UserTasks WHERE UserId = @userId AND MessageId = @messageId ASSERT_R
           Name:    "MessageId",
         },
         Right: &ast.Param{
-          Atmark: 61,
-          Name:   "messageId",
+          Atmark:  61,
+          NameEnd: 71,
+          Name:    "messageId",
         },
       },
     },

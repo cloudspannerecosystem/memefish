@@ -7017,8 +7017,9 @@ func (p *Parser) parseIdent() *ast.Ident {
 func (p *Parser) parseParam() *ast.Param {
 	param := p.expect(token.TokenParam)
 	return &ast.Param{
-		Atmark: param.Pos,
-		Name:   param.AsString,
+		Atmark:  param.Pos,
+		NameEnd: param.End,
+		Name:    param.AsString,
 	}
 }
 

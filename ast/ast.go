@@ -2092,12 +2092,13 @@ type GQLSubQueryInCondition struct {
 
 // Param is Query parameter node.
 //
-//	@{{.Name}}
+//	@{{.Name | sqlIdentQuote}}
 type Param struct {
 	// pos = Atmark
-	// end = Atmark + 1 + len(Name)
+	// end = NameEnd
 
-	Atmark token.Pos
+	Atmark  token.Pos
+	NameEnd token.Pos // end of the parameter name, including any quotes
 
 	Name string
 }

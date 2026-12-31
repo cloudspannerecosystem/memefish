@@ -39,16 +39,18 @@ DELETE Q AS q WHERE q.id = @id ASSERT_ROWS_MODIFIED @count
         },
       },
       Right: &ast.Param{
-        Atmark: 27,
-        Name:   "id",
+        Atmark:  27,
+        NameEnd: 30,
+        Name:    "id",
       },
     },
   },
   AssertRowsModified: &ast.AssertRowsModified{
     Assert:  31,
     NumRows: &ast.Param{
-      Atmark: 52,
-      Name:   "count",
+      Atmark:  52,
+      NameEnd: 58,
+      Name:    "count",
     },
   },
 }

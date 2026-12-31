@@ -665,7 +665,11 @@ func (g *GQLSubQueryInCondition) SQL() string {
 }
 
 func (p *Param) SQL() string {
-	return "@" + p.Name
+	// Unlike identifiers, parameter names can be unquoted reserved keywords.
+	if token.IsKeyword(p.Name) {
+		return "@" + p.Name
+	}
+	return "@" + token.QuoteSQLIdent(p.Name)
 }
 
 func (i *Ident) SQL() string {

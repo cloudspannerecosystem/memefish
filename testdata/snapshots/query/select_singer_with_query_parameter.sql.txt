@@ -37,15 +37,17 @@ WHERE
             Name:    "SingerID",
           },
           Right: &ast.Param{
-            Atmark: 45,
-            Name:   "singerID",
+            Atmark:  45,
+            NameEnd: 54,
+            Name:    "singerID",
           },
         },
         Right: &ast.BinaryExpr{
           Op:   "=",
           Left: &ast.Param{
-            Atmark: 61,
-            Name:   "singerID",
+            Atmark:  61,
+            NameEnd: 70,
+            Name:    "singerID",
           },
           Right: &ast.Ident{
             NamePos: 73,

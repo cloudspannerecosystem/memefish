@@ -36,8 +36,9 @@ WHERE
           Unnest: 46,
           Rparen: 63,
           Expr:   &ast.Param{
-            Atmark: 53,
-            Name:   "singerIDs",
+            Atmark:  53,
+            NameEnd: 63,
+            Name:    "singerIDs",
           },
         },
       },

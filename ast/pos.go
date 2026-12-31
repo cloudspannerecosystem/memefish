@@ -843,7 +843,7 @@ func (p *Param) Pos() token.Pos {
 }
 
 func (p *Param) End() token.Pos {
-	return posAdd(posAdd(p.Atmark, 1), len(p.Name))
+	return p.NameEnd
 }
 
 func (i *Ident) Pos() token.Pos {
