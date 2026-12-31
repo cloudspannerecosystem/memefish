@@ -582,8 +582,8 @@ func (s *TableArg) SQL() string {
 	return "TABLE " + s.Name.SQL()
 }
 
-func (*CountStarExpr) SQL() string {
-	return "COUNT(*)"
+func (c *CountStarExpr) SQL() string {
+	return "COUNT(*)" + sqlOpt(" ", c.Hint, "")
 }
 
 func (e *ExtractExpr) SQL() string {

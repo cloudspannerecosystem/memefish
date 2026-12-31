@@ -2194,6 +2194,7 @@ func (p *Parser) parseCallLike() ast.Expr {
 		return &ast.CountStarExpr{
 			Count:  path.Pos(),
 			Rparen: rparen,
+			Hint:   p.tryParseHint(),
 		}
 	}
 

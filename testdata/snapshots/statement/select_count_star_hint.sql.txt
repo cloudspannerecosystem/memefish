@@ -1,0 +1,60 @@
+--- select_count_star_hint.sql
+SELECT COUNT(*)@{DISABLE_INLINE=TRUE} FROM UNNEST([1])
+
+--- AST
+&ast.QueryStatement{
+  Query: &ast.Select{
+    Results: []ast.SelectItem{
+      &ast.ExprSelectItem{
+        Expr: &ast.CountStarExpr{
+          Count:  7,
+          Rparen: 14,
+          Hint:   &ast.Hint{
+            Atmark:  15,
+            Rbrace:  36,
+            Records: []*ast.HintRecord{
+              &ast.HintRecord{
+                Key: &ast.Path{
+                  Idents: []*ast.Ident{
+                    &ast.Ident{
+                      NamePos: 17,
+                      NameEnd: 31,
+                      Name:    "DISABLE_INLINE",
+                    },
+                  },
+                },
+                Value: &ast.BoolLiteral{
+                  ValuePos: 32,
+                  Value:    true,
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    From: &ast.From{
+      From:   38,
+      Source: &ast.Unnest{
+        Unnest: 43,
+        Rparen: 53,
+        Expr:   &ast.ArrayLiteral{
+          Array:  -1,
+          Lbrack: 50,
+          Rbrack: 52,
+          Values: []ast.Expr{
+            &ast.IntLiteral{
+              ValuePos: 51,
+              ValueEnd: 52,
+              Base:     10,
+              Value:    "1",
+            },
+          },
+        },
+      },
+    },
+  },
+}
+
+--- SQL
+SELECT COUNT(*) @{DISABLE_INLINE=TRUE} FROM UNNEST([1])
