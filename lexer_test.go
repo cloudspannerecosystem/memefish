@@ -95,6 +95,8 @@ var lexerTestCases = []struct {
 	{"1e-1", []*Token{{Kind: TokenFloat, Raw: "1e-1"}}},
 	// TokenParam
 	{"@foo", []*Token{{Kind: TokenParam, Raw: "@foo", AsString: "foo"}}},
+	{"@`select`", []*Token{{Kind: TokenParam, Raw: "@`select`", AsString: "select"}}},
+	{"@`a\\x62`", []*Token{{Kind: TokenParam, Raw: "@`a\\x62`", AsString: "ab"}}},
 	{"@foo.1", []*Token{{Kind: TokenParam, Raw: "@foo", AsString: "foo"}, {Kind: ".", Raw: "."}, {Kind: TokenIdent, Raw: "1", AsString: "1"}}},
 	// TokenIdent
 	{"foo", []*Token{{Kind: TokenIdent, Raw: "foo", AsString: "foo"}}},
@@ -177,6 +179,7 @@ var lexerWrongTestCase = []struct {
 	{`B"\U00000031"`, 2, 4, "invalid escape sequence: \\U is not allowed in bytes literal"},
 	{`B"\U00000031"`, 2, 4, "invalid escape sequence: \\U is not allowed in bytes literal"},
 	{`"\UFFFFFFFF"`, 1, 11, "invalid escape sequence: invalid code point: U+FFFFFFFF"},
+	{"@``", 1, 3, "invalid empty identifier"},
 	{"``", 0, 2, "invalid empty identifier"},
 	{"1from", 1, 1, "number literal cannot follow identifier without any spaces"},
 	{`'''0`, 0, 4, "unclosed triple-quoted string literal"},

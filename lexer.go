@@ -226,6 +226,11 @@ func (l *Lexer) consumeToken(noPanic bool) {
 			l.Token.Kind = "@@"
 			return
 		}
+		if l.peekIs(1, '`') {
+			l.skip()
+			l.consumeQuotedIdent(token.TokenParam, noPanic)
+			return
+		}
 		if l.peekOk(1) && char.IsIdentStart(l.peek(1)) {
 			i := 1
 			for l.peekOk(i) && char.IsIdentPart(l.peek(i)) {
@@ -240,13 +245,7 @@ func (l *Lexer) consumeToken(noPanic bool) {
 		l.Token.Kind = "@"
 		return
 	case '`':
-		l.Token.Kind = token.TokenIdent
-
-		var hasError bool
-		l.Token.AsString, hasError = l.consumeQuotedContent("`", false, true, "identifier", noPanic)
-		if hasError {
-			l.Token.Kind = token.TokenBad
-		}
+		l.consumeQuotedIdent(token.TokenIdent, noPanic)
 		return
 	case '0', '1', '2', '3', '4', '5', '6', '7', '8', '9':
 		l.consumeNumber(noPanic)
@@ -379,6 +378,15 @@ func (l *Lexer) consumeNumber(noPanic bool) {
 		}
 
 		l.panicf("number literal cannot follow identifier without any spaces")
+	}
+}
+
+func (l *Lexer) consumeQuotedIdent(kind token.TokenKind, noPanic bool) {
+	l.Token.Kind = kind
+	var hasError bool
+	l.Token.AsString, hasError = l.consumeQuotedContent("`", false, true, "identifier", noPanic)
+	if hasError {
+		l.Token.Kind = token.TokenBad
 	}
 }
 

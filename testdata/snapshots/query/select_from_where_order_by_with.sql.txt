@@ -60,8 +60,9 @@ LIMIT 2
               },
               &ast.ExprArg{
                 Expr: &ast.Param{
-                  Atmark: 149,
-                  Name:   "p1",
+                  Atmark:  149,
+                  NameEnd: 152,
+                  Name:    "p1",
                 },
               },
             },
@@ -87,8 +88,9 @@ LIMIT 2
               },
               &ast.ExprArg{
                 Expr: &ast.Param{
-                  Atmark: 180,
-                  Name:   "p2",
+                  Atmark:  180,
+                  NameEnd: 183,
+                  Name:    "p2",
                 },
               },
             },
@@ -134,15 +136,17 @@ LIMIT 2
                       },
                       &ast.ExprArg{
                         Expr: &ast.Param{
-                          Atmark: 236,
-                          Name:   "p1",
+                          Atmark:  236,
+                          NameEnd: 239,
+                          Name:    "p1",
                         },
                       },
                     },
                   },
                   Right: &ast.Param{
-                    Atmark: 243,
-                    Name:   "titleweight",
+                    Atmark:  243,
+                    NameEnd: 255,
+                    Name:    "titleweight",
                   },
                 },
               },
@@ -175,15 +179,17 @@ LIMIT 2
                       },
                       &ast.ExprArg{
                         Expr: &ast.Param{
-                          Atmark: 295,
-                          Name:   "p2",
+                          Atmark:  295,
+                          NameEnd: 298,
+                          Name:    "p2",
                         },
                       },
                     },
                   },
                   Right: &ast.Param{
-                    Atmark: 302,
-                    Name:   "studioweight",
+                    Atmark:  302,
+                    NameEnd: 315,
+                    Name:    "studioweight",
                   },
                 },
               },
@@ -264,8 +270,9 @@ LIMIT 2
                       Left: &ast.BinaryExpr{
                         Op:   "*",
                         Left: &ast.Param{
-                          Atmark: 421,
-                          Name:   "freshnessweight",
+                          Atmark:  421,
+                          NameEnd: 437,
+                          Name:    "freshnessweight",
                         },
                         Right: &ast.CallExpr{
                           Rparen: 464,
@@ -342,8 +349,9 @@ LIMIT 2
                         Name:    "HasGrammy",
                       },
                       TrueResult: &ast.Param{
-                        Atmark: 513,
-                        Name:   "grammyweight",
+                        Atmark:  513,
+                        NameEnd: 526,
+                        Name:    "grammyweight",
                       },
                       ElseResult: &ast.IntLiteral{
                         ValuePos: 528,

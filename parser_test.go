@@ -133,6 +133,17 @@ func requireSafeNode(t *testing.T, node ast.Node) string {
 	return node.SQL()
 }
 
+func TestQuotedParamRange(t *testing.T) {
+	const src = " @`a\\x62` "
+	expr, err := memefish.ParseExpr("", src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := src[expr.Pos():expr.End()]; got != "@`a\\x62`" {
+		t.Errorf("parameter source = %q, want %q", got, "@`a\\x62`")
+	}
+}
+
 func checkNodeRanges(t *testing.T, node ast.Node, sourceLen int) {
 	t.Helper()
 	ast.Walk(node, &pathVisitor{

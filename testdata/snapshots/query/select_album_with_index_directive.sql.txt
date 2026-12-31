@@ -73,8 +73,9 @@ WHERE AlbumTitle >= @startTitle AND AlbumTitle < @endTitle
             Name:    "AlbumTitle",
           },
           Right: &ast.Param{
-            Atmark: 109,
-            Name:   "startTitle",
+            Atmark:  109,
+            NameEnd: 120,
+            Name:    "startTitle",
           },
         },
         Right: &ast.BinaryExpr{
@@ -85,8 +86,9 @@ WHERE AlbumTitle >= @startTitle AND AlbumTitle < @endTitle
             Name:    "AlbumTitle",
           },
           Right: &ast.Param{
-            Atmark: 138,
-            Name:   "endTitle",
+            Atmark:  138,
+            NameEnd: 147,
+            Name:    "endTitle",
           },
         },
       },

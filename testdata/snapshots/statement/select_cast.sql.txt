@@ -229,8 +229,9 @@ limit cast(1 as INT64) offset cast(@foo as INT64)
                   Cast:   294,
                   Rparen: 314,
                   Expr:   &ast.Param{
-                    Atmark: 299,
-                    Name:   "param",
+                    Atmark:  299,
+                    NameEnd: 305,
+                    Name:    "param",
                   },
                   Type: "INT64",
                 },
@@ -259,8 +260,9 @@ limit cast(1 as INT64) offset cast(@foo as INT64)
           Cast:   352,
           Rparen: 370,
           Expr:   &ast.Param{
-            Atmark: 357,
-            Name:   "foo",
+            Atmark:  357,
+            NameEnd: 361,
+            Name:    "foo",
           },
         },
       },

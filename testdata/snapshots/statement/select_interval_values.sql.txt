@@ -197,8 +197,9 @@ SELECT
           Interval:        272,
           DateTimePartEnd: 292,
           Value:           &ast.Param{
-            Atmark: 281,
-            Name:   "param",
+            Atmark:  281,
+            NameEnd: 287,
+            Name:    "param",
           },
           DateTimePart: "YEAR",
         },

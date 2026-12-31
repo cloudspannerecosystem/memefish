@@ -1,0 +1,55 @@
+--- select_quoted_parameters.sql
+SELECT @`p`, @select, @`select`, @`名前`, @`a\`b`, @`a\x62`
+
+--- AST
+&ast.QueryStatement{
+  Query: &ast.Select{
+    Results: []ast.SelectItem{
+      &ast.ExprSelectItem{
+        Expr: &ast.Param{
+          Atmark:  7,
+          NameEnd: 11,
+          Name:    "p",
+        },
+      },
+      &ast.ExprSelectItem{
+        Expr: &ast.Param{
+          Atmark:  13,
+          NameEnd: 20,
+          Name:    "select",
+        },
+      },
+      &ast.ExprSelectItem{
+        Expr: &ast.Param{
+          Atmark:  22,
+          NameEnd: 31,
+          Name:    "select",
+        },
+      },
+      &ast.ExprSelectItem{
+        Expr: &ast.Param{
+          Atmark:  33,
+          NameEnd: 42,
+          Name:    "名前",
+        },
+      },
+      &ast.ExprSelectItem{
+        Expr: &ast.Param{
+          Atmark:  44,
+          NameEnd: 51,
+          Name:    "a`b",
+        },
+      },
+      &ast.ExprSelectItem{
+        Expr: &ast.Param{
+          Atmark:  53,
+          NameEnd: 61,
+          Name:    "ab",
+        },
+      },
+    },
+  },
+}
+
+--- SQL
+SELECT @p, @select, @select, @`名前`, @`a\`b`, @ab
