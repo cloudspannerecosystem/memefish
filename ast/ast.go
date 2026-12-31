@@ -1476,13 +1476,14 @@ type UnnestInCondition struct {
 
 // SubQueryInCondition is subquery at IN condition.
 //
-//	({{.Query | sql}})
+//	{{.Hint | sqlOpt}} ({{.Query | sql}})
 type SubQueryInCondition struct {
-	// pos = Lparen
+	// pos = Hint.pos || Lparen
 	// end = Rparen + 1
 
 	Lparen, Rparen token.Pos // position of "(" and ")"
 
+	Hint  *Hint // optional
 	Query QueryExpr
 }
 

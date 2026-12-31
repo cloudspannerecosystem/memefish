@@ -1,0 +1,117 @@
+--- !bad_not_in_hint_unnest.sql
+1 NOT IN @{JOIN_METHOD=HASH_JOIN} UNNEST([1])
+
+--- Error
+syntax error: testdata/inputs/expr/!bad_not_in_hint_unnest.sql:1:35: expected token: (, but: UNNEST
+  1|  1 NOT IN @{JOIN_METHOD=HASH_JOIN} UNNEST([1])
+   |                                    ^~~~~~
+
+
+--- AST
+&ast.BadExpr{
+  BadNode: &ast.BadNode{
+    NodeEnd: 45,
+    Tokens:  []*token.Token{
+      &token.Token{
+        Kind: "<int>",
+        Raw:  "1",
+        Base: 10,
+        End:  1,
+      },
+      &token.Token{
+        Kind:  "NOT",
+        Space: " ",
+        Raw:   "NOT",
+        Pos:   2,
+        End:   5,
+      },
+      &token.Token{
+        Kind:  "IN",
+        Space: " ",
+        Raw:   "IN",
+        Pos:   6,
+        End:   8,
+      },
+      &token.Token{
+        Kind:  "@",
+        Space: " ",
+        Raw:   "@",
+        Pos:   9,
+        End:   10,
+      },
+      &token.Token{
+        Kind: "{",
+        Raw:  "{",
+        Pos:  10,
+        End:  11,
+      },
+      &token.Token{
+        Kind:     "<ident>",
+        Raw:      "JOIN_METHOD",
+        AsString: "JOIN_METHOD",
+        Pos:      11,
+        End:      22,
+      },
+      &token.Token{
+        Kind: "=",
+        Raw:  "=",
+        Pos:  22,
+        End:  23,
+      },
+      &token.Token{
+        Kind:     "<ident>",
+        Raw:      "HASH_JOIN",
+        AsString: "HASH_JOIN",
+        Pos:      23,
+        End:      32,
+      },
+      &token.Token{
+        Kind: "}",
+        Raw:  "}",
+        Pos:  32,
+        End:  33,
+      },
+      &token.Token{
+        Kind:  "UNNEST",
+        Space: " ",
+        Raw:   "UNNEST",
+        Pos:   34,
+        End:   40,
+      },
+      &token.Token{
+        Kind: "(",
+        Raw:  "(",
+        Pos:  40,
+        End:  41,
+      },
+      &token.Token{
+        Kind: "[",
+        Raw:  "[",
+        Pos:  41,
+        End:  42,
+      },
+      &token.Token{
+        Kind: "<int>",
+        Raw:  "1",
+        Base: 10,
+        Pos:  42,
+        End:  43,
+      },
+      &token.Token{
+        Kind: "]",
+        Raw:  "]",
+        Pos:  43,
+        End:  44,
+      },
+      &token.Token{
+        Kind: ")",
+        Raw:  ")",
+        Pos:  44,
+        End:  45,
+      },
+    },
+  },
+}
+
+--- SQL
+1 NOT IN @{JOIN_METHOD=HASH_JOIN} UNNEST([1])

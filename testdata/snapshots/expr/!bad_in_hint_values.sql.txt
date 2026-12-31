@@ -1,0 +1,75 @@
+--- !bad_in_hint_values.sql
+1 IN @{JOIN_METHOD=HASH_JOIN} (1, 2)
+
+--- Error
+syntax error: testdata/inputs/expr/!bad_in_hint_values.sql:1:32: expected beginning of simple query "(", SELECT, FROM, but: ""
+  1|  1 IN @{JOIN_METHOD=HASH_JOIN} (1, 2)
+   |                                 ^
+
+
+--- AST
+&ast.InExpr{
+  Left: &ast.IntLiteral{
+    ValueEnd: 1,
+    Base:     10,
+    Value:    "1",
+  },
+  Right: &ast.SubQueryInCondition{
+    Lparen: 30,
+    Rparen: 35,
+    Hint:   &ast.Hint{
+      Atmark:  5,
+      Rbrace:  28,
+      Records: []*ast.HintRecord{
+        &ast.HintRecord{
+          Key: &ast.Path{
+            Idents: []*ast.Ident{
+              &ast.Ident{
+                NamePos: 7,
+                NameEnd: 18,
+                Name:    "JOIN_METHOD",
+              },
+            },
+          },
+          Value: &ast.Ident{
+            NamePos: 19,
+            NameEnd: 28,
+            Name:    "HASH_JOIN",
+          },
+        },
+      },
+    },
+    Query: &ast.BadQueryExpr{
+      BadNode: &ast.BadNode{
+        NodePos: 31,
+        NodeEnd: 35,
+        Tokens:  []*token.Token{
+          &token.Token{
+            Kind: "<int>",
+            Raw:  "1",
+            Base: 10,
+            Pos:  31,
+            End:  32,
+          },
+          &token.Token{
+            Kind: ",",
+            Raw:  ",",
+            Pos:  32,
+            End:  33,
+          },
+          &token.Token{
+            Kind:  "<int>",
+            Space: " ",
+            Raw:   "2",
+            Base:  10,
+            Pos:   34,
+            End:   35,
+          },
+        },
+      },
+    },
+  },
+}
+
+--- SQL
+1 IN @{JOIN_METHOD=HASH_JOIN} (1, 2)

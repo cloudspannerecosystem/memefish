@@ -487,7 +487,7 @@ func (u *UnnestInCondition) End() token.Pos {
 }
 
 func (s *SubQueryInCondition) Pos() token.Pos {
-	return s.Lparen
+	return posChoice(nodePos(wrapNode(s.Hint)), s.Lparen)
 }
 
 func (s *SubQueryInCondition) End() token.Pos {

@@ -1795,13 +1795,15 @@ func (p *Parser) parseComparison() ast.Expr {
 }
 
 func (p *Parser) parseInCondition() ast.InCondition {
-	if p.lookaheadSubQuery() {
+	hint := p.tryParseHint()
+	if hint != nil || p.lookaheadSubQuery() {
 		lparen := p.expect("(").Pos
 		query := p.parseQueryExpr()
 		rparen := p.expect(")").Pos
 		return &ast.SubQueryInCondition{
 			Lparen: lparen,
 			Rparen: rparen,
+			Hint:   hint,
 			Query:  query,
 		}
 	}

@@ -449,7 +449,7 @@ func (u *UnnestInCondition) SQL() string {
 }
 
 func (s *SubQueryInCondition) SQL() string {
-	return "(" + s.Query.SQL() + ")"
+	return sqlOpt("", s.Hint, " ") + "(" + s.Query.SQL() + ")"
 }
 
 func (v *ValuesInCondition) SQL() string {
