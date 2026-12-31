@@ -1,0 +1,49 @@
+--- !bad_empty_hex_literal.sql
+SELECT 0X AS n
+
+--- Error
+syntax error: testdata/inputs/query/!bad_empty_hex_literal.sql:1:10: hexadecimal literal must contain at least one digit
+  1|  SELECT 0X AS n
+   |           ^
+
+
+--- AST
+&ast.QueryStatement{
+  Query: &ast.BadQueryExpr{
+    BadNode: &ast.BadNode{
+      NodeEnd: 14,
+      Tokens:  []*token.Token{
+        &token.Token{
+          Kind: "SELECT",
+          Raw:  "SELECT",
+          End:  6,
+        },
+        &token.Token{
+          Kind:  "<bad>",
+          Space: " ",
+          Raw:   "0X",
+          Pos:   7,
+          End:   9,
+        },
+        &token.Token{
+          Kind:  "AS",
+          Space: " ",
+          Raw:   "AS",
+          Pos:   10,
+          End:   12,
+        },
+        &token.Token{
+          Kind:     "<ident>",
+          Space:    " ",
+          Raw:      "n",
+          AsString: "n",
+          Pos:      13,
+          End:      14,
+        },
+      },
+    },
+  },
+}
+
+--- SQL
+SELECT 0X AS n

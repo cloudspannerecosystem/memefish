@@ -1,0 +1,1 @@
+SELECT 0xA, p.0x FROM UNNEST([STRUCT(1 AS `0x`)]) AS p

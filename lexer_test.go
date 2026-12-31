@@ -178,6 +178,8 @@ var lexerWrongTestCase = []struct {
 	{`B"\U00000031"`, 2, 4, "invalid escape sequence: \\U is not allowed in bytes literal"},
 	{`"\UFFFFFFFF"`, 1, 11, "invalid escape sequence: invalid code point: U+FFFFFFFF"},
 	{"``", 0, 2, "invalid empty identifier"},
+	{"0x", 2, 2, "hexadecimal literal must contain at least one digit"},
+	{"0X ", 2, 2, "hexadecimal literal must contain at least one digit"},
 	{"1from", 1, 1, "number literal cannot follow identifier without any spaces"},
 	{`'''0`, 0, 4, "unclosed triple-quoted string literal"},
 	{`/*`, 0, 2, "unclosed comment"},
