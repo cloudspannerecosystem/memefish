@@ -1,0 +1,38 @@
+--- select_block_comment_before_multiplication.sql
+SELECT 1 /*/*/* + 2 /*a*/ AS x
+
+--- AST
+&ast.QueryStatement{
+  Query: &ast.Select{
+    Results: []ast.SelectItem{
+      &ast.Alias{
+        Expr: &ast.BinaryExpr{
+          Op:   "*",
+          Left: &ast.IntLiteral{
+            ValuePos: 7,
+            ValueEnd: 8,
+            Base:     10,
+            Value:    "1",
+          },
+          Right: &ast.IntLiteral{
+            ValuePos: 16,
+            ValueEnd: 19,
+            Base:     10,
+            Value:    "+2",
+          },
+        },
+        As: &ast.AsAlias{
+          As:    26,
+          Alias: &ast.Ident{
+            NamePos: 29,
+            NameEnd: 30,
+            Name:    "x",
+          },
+        },
+      },
+    },
+  },
+}
+
+--- SQL
+SELECT 1 * +2 AS x

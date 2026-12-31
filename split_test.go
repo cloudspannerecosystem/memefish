@@ -59,6 +59,11 @@ func TestSplitRawStatements(t *testing.T) {
 			want: []*memefish.RawStatement{
 				{Statement: "SELECT 1 /*;\n*/ + 2", End: token.Pos(19)},
 			}},
+		{desc: "opening star cannot close a block comment", input: "SELECT 1 /*/; SELECT 2 /* end */ AS x; SELECT 3",
+			want: []*memefish.RawStatement{
+				{Statement: "SELECT 1 /*/; SELECT 2 /* end */ AS x", End: token.Pos(37)},
+				{Statement: "SELECT 3", Pos: token.Pos(39), End: token.Pos(47)},
+			}},
 		{desc: "semicolon in double-quoted string", input: `SELECT "1;2;3";`,
 			want: []*memefish.RawStatement{
 				{Statement: `SELECT "1;2;3"`, End: token.Pos(14)},
