@@ -1,12 +1,12 @@
 --- create_model_struct_qualified_types.sql
 CREATE MODEL m
-INPUT (x STRUCT<a string.Message, b STRING(10)>)
-OUTPUT (y STRUCT<c ARRAY<`bytes`.Message>, d BYTES>)
+INPUT (x STRUCT<a `string`.Message, b STRING(10)>)
+OUTPUT (y STRUCT<c ARRAY<`bytes`.Message>, d BYTES(10)>)
 REMOTE
 
 --- AST
 &ast.CreateModel{
-  Remote: 117,
+  Remote: 123,
   Name:   &ast.Ident{
     NamePos: 13,
     NameEnd: 14,
@@ -14,7 +14,7 @@ REMOTE
   },
   InputOutput: &ast.CreateModelInputOutput{
     Input:        15,
-    Rparen:       115,
+    Rparen:       121,
     InputColumns: []*ast.CreateModelColumn{
       &ast.CreateModelColumn{
         Name: &ast.Ident{
@@ -24,7 +24,7 @@ REMOTE
         },
         DataType: &ast.StructType{
           Struct: 24,
-          Gt:     61,
+          Gt:     63,
           Fields: []*ast.StructField{
             &ast.StructField{
               Ident: &ast.Ident{
@@ -36,12 +36,12 @@ REMOTE
                 Path: []*ast.Ident{
                   &ast.Ident{
                     NamePos: 33,
-                    NameEnd: 39,
+                    NameEnd: 41,
                     Name:    "string",
                   },
                   &ast.Ident{
-                    NamePos: 40,
-                    NameEnd: 47,
+                    NamePos: 42,
+                    NameEnd: 49,
                     Name:    "Message",
                   },
                 },
@@ -49,17 +49,17 @@ REMOTE
             },
             &ast.StructField{
               Ident: &ast.Ident{
-                NamePos: 49,
-                NameEnd: 50,
+                NamePos: 51,
+                NameEnd: 52,
                 Name:    "b",
               },
               Type: &ast.SizedSchemaType{
-                NamePos: 51,
-                Rparen:  60,
+                NamePos: 53,
+                Rparen:  62,
                 Name:    "STRING",
                 Size:    &ast.IntLiteral{
-                  ValuePos: 58,
-                  ValueEnd: 60,
+                  ValuePos: 60,
+                  ValueEnd: 62,
                   Base:     10,
                   Value:    "10",
                 },
@@ -72,33 +72,33 @@ REMOTE
     OutputColumns: []*ast.CreateModelColumn{
       &ast.CreateModelColumn{
         Name: &ast.Ident{
-          NamePos: 72,
-          NameEnd: 73,
+          NamePos: 74,
+          NameEnd: 75,
           Name:    "y",
         },
         DataType: &ast.StructType{
-          Struct: 74,
-          Gt:     114,
+          Struct: 76,
+          Gt:     120,
           Fields: []*ast.StructField{
             &ast.StructField{
               Ident: &ast.Ident{
-                NamePos: 81,
-                NameEnd: 82,
+                NamePos: 83,
+                NameEnd: 84,
                 Name:    "c",
               },
               Type: &ast.ArrayType{
-                Array: 83,
-                Gt:    104,
+                Array: 85,
+                Gt:    106,
                 Item:  &ast.NamedType{
                   Path: []*ast.Ident{
                     &ast.Ident{
-                      NamePos: 89,
-                      NameEnd: 96,
+                      NamePos: 91,
+                      NameEnd: 98,
                       Name:    "bytes",
                     },
                     &ast.Ident{
-                      NamePos: 97,
-                      NameEnd: 104,
+                      NamePos: 99,
+                      NameEnd: 106,
                       Name:    "Message",
                     },
                   },
@@ -107,13 +107,20 @@ REMOTE
             },
             &ast.StructField{
               Ident: &ast.Ident{
-                NamePos: 107,
-                NameEnd: 108,
+                NamePos: 109,
+                NameEnd: 110,
                 Name:    "d",
               },
-              Type: &ast.SimpleType{
-                NamePos: 109,
+              Type: &ast.SizedSchemaType{
+                NamePos: 111,
+                Rparen:  119,
                 Name:    "BYTES",
+                Size:    &ast.IntLiteral{
+                  ValuePos: 117,
+                  ValueEnd: 119,
+                  Base:     10,
+                  Value:    "10",
+                },
               },
             },
           },
@@ -124,4 +131,4 @@ REMOTE
 }
 
 --- SQL
-CREATE MODEL m INPUT (x STRUCT<a string.Message, b STRING(10)>) OUTPUT (y STRUCT<c ARRAY<bytes.Message>, d BYTES>) REMOTE
+CREATE MODEL m INPUT (x STRUCT<a `string`.Message, b STRING(10)>) OUTPUT (y STRUCT<c ARRAY<`bytes`.Message>, d BYTES(10)>) REMOTE
