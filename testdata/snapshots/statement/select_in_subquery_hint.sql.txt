@@ -1,0 +1,147 @@
+--- select_in_subquery_hint.sql
+SELECT
+  x IN @{JOIN_METHOD=HASH_JOIN} (SELECT 1),
+  x NOT IN @{JOIN_METHOD=HASH_JOIN} (SELECT 1)
+FROM UNNEST([1, 2]) AS x
+
+--- AST
+&ast.QueryStatement{
+  Query: &ast.Select{
+    Results: []ast.SelectItem{
+      &ast.ExprSelectItem{
+        Expr: &ast.InExpr{
+          Left: &ast.Ident{
+            NamePos: 9,
+            NameEnd: 10,
+            Name:    "x",
+          },
+          Right: &ast.SubQueryInCondition{
+            Lparen: 39,
+            Rparen: 48,
+            Hint:   &ast.Hint{
+              Atmark:  14,
+              Rbrace:  37,
+              Records: []*ast.HintRecord{
+                &ast.HintRecord{
+                  Key: &ast.Path{
+                    Idents: []*ast.Ident{
+                      &ast.Ident{
+                        NamePos: 16,
+                        NameEnd: 27,
+                        Name:    "JOIN_METHOD",
+                      },
+                    },
+                  },
+                  Value: &ast.Ident{
+                    NamePos: 28,
+                    NameEnd: 37,
+                    Name:    "HASH_JOIN",
+                  },
+                },
+              },
+            },
+            Query: &ast.Select{
+              Select:  40,
+              Results: []ast.SelectItem{
+                &ast.ExprSelectItem{
+                  Expr: &ast.IntLiteral{
+                    ValuePos: 47,
+                    ValueEnd: 48,
+                    Base:     10,
+                    Value:    "1",
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      &ast.ExprSelectItem{
+        Expr: &ast.InExpr{
+          Not:  true,
+          Left: &ast.Ident{
+            NamePos: 53,
+            NameEnd: 54,
+            Name:    "x",
+          },
+          Right: &ast.SubQueryInCondition{
+            Lparen: 87,
+            Rparen: 96,
+            Hint:   &ast.Hint{
+              Atmark:  62,
+              Rbrace:  85,
+              Records: []*ast.HintRecord{
+                &ast.HintRecord{
+                  Key: &ast.Path{
+                    Idents: []*ast.Ident{
+                      &ast.Ident{
+                        NamePos: 64,
+                        NameEnd: 75,
+                        Name:    "JOIN_METHOD",
+                      },
+                    },
+                  },
+                  Value: &ast.Ident{
+                    NamePos: 76,
+                    NameEnd: 85,
+                    Name:    "HASH_JOIN",
+                  },
+                },
+              },
+            },
+            Query: &ast.Select{
+              Select:  88,
+              Results: []ast.SelectItem{
+                &ast.ExprSelectItem{
+                  Expr: &ast.IntLiteral{
+                    ValuePos: 95,
+                    ValueEnd: 96,
+                    Base:     10,
+                    Value:    "1",
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    From: &ast.From{
+      From:   98,
+      Source: &ast.Unnest{
+        Unnest: 103,
+        Rparen: 116,
+        Expr:   &ast.ArrayLiteral{
+          Array:  -1,
+          Lbrack: 110,
+          Rbrack: 115,
+          Values: []ast.Expr{
+            &ast.IntLiteral{
+              ValuePos: 111,
+              ValueEnd: 112,
+              Base:     10,
+              Value:    "1",
+            },
+            &ast.IntLiteral{
+              ValuePos: 114,
+              ValueEnd: 115,
+              Base:     10,
+              Value:    "2",
+            },
+          },
+        },
+        As: &ast.AsAlias{
+          As:    118,
+          Alias: &ast.Ident{
+            NamePos: 121,
+            NameEnd: 122,
+            Name:    "x",
+          },
+        },
+      },
+    },
+  },
+}
+
+--- SQL
+SELECT x IN @{JOIN_METHOD=HASH_JOIN} (SELECT 1), x NOT IN @{JOIN_METHOD=HASH_JOIN} (SELECT 1) FROM UNNEST([1, 2]) AS x

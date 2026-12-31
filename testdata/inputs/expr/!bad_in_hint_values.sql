@@ -1,0 +1,1 @@
+1 IN @{JOIN_METHOD=HASH_JOIN} (1, 2)
