@@ -1,0 +1,29 @@
+--- select_block_comment_overlapping_opener.sql
+SELECT 1 /*/ + 2 /* a */ AS x
+
+--- AST
+&ast.QueryStatement{
+  Query: &ast.Select{
+    Results: []ast.SelectItem{
+      &ast.Alias{
+        Expr: &ast.IntLiteral{
+          ValuePos: 7,
+          ValueEnd: 8,
+          Base:     10,
+          Value:    "1",
+        },
+        As: &ast.AsAlias{
+          As:    25,
+          Alias: &ast.Ident{
+            NamePos: 28,
+            NameEnd: 29,
+            Name:    "x",
+          },
+        },
+      },
+    },
+  },
+}
+
+--- SQL
+SELECT 1 AS x
