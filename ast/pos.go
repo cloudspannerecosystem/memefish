@@ -347,7 +347,15 @@ func (p *PipeOrderBy) Pos() token.Pos {
 }
 
 func (p *PipeOrderBy) End() token.Pos {
-	return nodeEnd(nodeSliceLast(p.Items))
+	return posChoice(posAdd(p.TrailingComma, 1), nodeEnd(nodeSliceLast(p.Items)))
+}
+
+func (p *PipeDrop) Pos() token.Pos {
+	return p.Pipe
+}
+
+func (p *PipeDrop) End() token.Pos {
+	return nodeEnd(nodeSliceLast(p.Columns))
 }
 
 func (p *PipeSet) Pos() token.Pos {

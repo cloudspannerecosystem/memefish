@@ -407,8 +407,8 @@ func (p *Parser) parseQueryStatementInternal(hint *ast.Hint) (stmt *ast.QuerySta
 
 func (p *Parser) parsePipeOperator() ast.PipeOperator {
 	pos := p.expect("|>").Pos
-	switch p.Token.Kind {
-	case "SELECT":
+	switch {
+	case p.Token.Kind == "SELECT":
 		p.nextToken()
 
 		allOrDistinct := p.tryParseAllOrDistinct()
@@ -421,24 +421,41 @@ func (p *Parser) parsePipeOperator() ast.PipeOperator {
 			As:            as,
 			Results:       results,
 		}
-	case "WHERE":
+	case p.Token.Kind == "WHERE":
 		p.nextToken()
 		expr := p.parseExpr()
 		return &ast.PipeWhere{
 			Pipe: pos,
 			Expr: expr,
 		}
-	case "AS":
+	case p.Token.Kind == "AS":
 		p.nextToken()
 		return &ast.PipeAs{Pipe: pos, Alias: p.parseIdent()}
-	case "ORDER":
+	case p.Token.Kind == "ORDER":
 		p.nextToken()
 		p.expect("BY")
+		items, trailingComma := p.parsePipeOrderByItems()
 		return &ast.PipeOrderBy{
-			Pipe:  pos,
-			Items: p.parsePipeOrderByItems(),
+			Pipe:          pos,
+			TrailingComma: trailingComma,
+			Items:         items,
 		}
-	case "SET":
+	case p.Token.IsKeywordLike("DROP"):
+		p.nextToken()
+		columns := []*ast.Ident{p.parseIdent()}
+		for p.Token.Kind == "," {
+			p.nextToken()
+			// Pipe operators permit a trailing comma before a closing parenthesis, next pipe, statement separator, or EOF.
+			if p.Token.Kind == ")" || p.Token.Kind == "|>" || p.Token.Kind == ";" || p.Token.Kind == token.TokenEOF {
+				break
+			}
+			columns = append(columns, p.parseIdent())
+		}
+		return &ast.PipeDrop{
+			Pipe:    pos,
+			Columns: columns,
+		}
+	case p.Token.Kind == "SET":
 		p.nextToken()
 		items := []*ast.PipeSetItem{p.parsePipeSetItem()}
 		for p.Token.Kind == "," {
@@ -449,11 +466,8 @@ func (p *Parser) parsePipeOperator() ast.PipeOperator {
 			}
 			items = append(items, p.parsePipeSetItem())
 		}
-		return &ast.PipeSet{
-			Pipe:  pos,
-			Items: items,
-		}
-	case "LIMIT":
+		return &ast.PipeSet{Pipe: pos, Items: items}
+	case p.Token.Kind == "LIMIT":
 		p.nextToken()
 		return &ast.PipeLimit{
 			Pipe:   pos,
@@ -465,16 +479,17 @@ func (p *Parser) parsePipeOperator() ast.PipeOperator {
 	}
 }
 
-func (p *Parser) parsePipeOrderByItems() []*ast.OrderByItem {
+func (p *Parser) parsePipeOrderByItems() ([]*ast.OrderByItem, token.Pos) {
 	items := []*ast.OrderByItem{p.parseOrderByItem()}
 	for p.Token.Kind == "," {
+		comma := p.Token.Pos
 		p.nextToken()
 		if p.Token.Kind == token.TokenEOF || p.Token.Kind == ")" || p.Token.Kind == "|>" || p.Token.Kind == ";" {
-			break
+			return items, comma
 		}
 		items = append(items, p.parseOrderByItem())
 	}
-	return items
+	return items, token.InvalidPos
 }
 
 func (p *Parser) parsePipeSetItem() *ast.PipeSetItem {

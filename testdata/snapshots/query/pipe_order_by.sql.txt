@@ -17,8 +17,9 @@ FROM t |> ORDER BY a DESC NULLS    LAST, b ASC NULLS FIRST,
     },
     PipeOperators: []ast.PipeOperator{
       &ast.PipeOrderBy{
-        Pipe:  7,
-        Items: []*ast.OrderByItem{
+        Pipe:          7,
+        TrailingComma: 58,
+        Items:         []*ast.OrderByItem{
           &ast.OrderByItem{
             DirPos: 21,
             Expr:   &ast.Ident{

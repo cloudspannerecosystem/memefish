@@ -345,6 +345,8 @@ func (p *PipeOrderBy) SQL() string {
 	return "|> ORDER BY " + sqlJoin(p.Items, ", ")
 }
 
+func (p *PipeDrop) SQL() string { return "|> DROP " + sqlJoin(p.Columns, ", ") }
+
 func (p *PipeSet) SQL() string { return "|> SET " + sqlJoin(p.Items, ", ") }
 
 func (p *PipeSetItem) SQL() string { return p.Column.SQL() + " = " + p.Expr.SQL() }
