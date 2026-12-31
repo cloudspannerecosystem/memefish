@@ -1806,13 +1806,15 @@ type HavingMin struct {
 
 // CountStarExpr is node just for COUNT(*).
 //
-//	COUNT(*)
+//	COUNT(*) {{.Hint | sqlOpt}}
 type CountStarExpr struct {
 	// pos = Count
-	// end = Rparen + 1
+	// end = Hint.end || Rparen + 1
 
 	Count  token.Pos // position of "COUNT"
 	Rparen token.Pos // position of ")"
+
+	Hint *Hint // optional
 }
 
 // ExtractExpr is EXTRACT call expression node.
