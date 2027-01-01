@@ -338,6 +338,13 @@ func (p *PipeWhere) SQL() string {
 
 func (p *PipeAs) SQL() string { return "|> AS " + p.Alias.SQL() }
 
+func (p *PipeJoin) SQL() string {
+	return "|> " + string(p.Op) + strOpt(p.Method != "", " "+string(p.Method)) + " JOIN " +
+		sqlOpt("", p.Hint, " ") +
+		p.Right.SQL() +
+		sqlOpt(" ", p.Cond, "")
+}
+
 func (p *PipeDrop) SQL() string { return "|> DROP " + sqlJoin(p.Columns, ", ") }
 
 func (p *PipeSet) SQL() string { return "|> SET " + sqlJoin(p.Items, ", ") }
