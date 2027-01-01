@@ -431,6 +431,11 @@ func (p *Parser) parsePipeOperator() ast.PipeOperator {
 	case p.Token.Kind == "AS":
 		p.nextToken()
 		return &ast.PipeAs{Pipe: pos, Alias: p.parseIdent()}
+	case p.Token.Kind == "TABLESAMPLE":
+		return &ast.PipeTableSample{
+			Pipe:   pos,
+			Sample: p.tryParseTableSample(),
+		}
 	case p.Token.IsKeywordLike("DROP"):
 		p.nextToken()
 		columns := []*ast.Ident{p.parseIdent()}
