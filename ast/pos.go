@@ -342,6 +342,14 @@ func (p *PipeJoin) End() token.Pos {
 	return nodeEnd(nodeChoice(wrapNode(p.Cond), wrapNode(p.Right)))
 }
 
+func (p *PipeDrop) Pos() token.Pos {
+	return p.Pipe
+}
+
+func (p *PipeDrop) End() token.Pos {
+	return nodeEnd(nodeSliceLast(p.Columns))
+}
+
 func (p *PipeSet) Pos() token.Pos {
 	return p.Pipe
 }

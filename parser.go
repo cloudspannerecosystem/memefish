@@ -407,8 +407,8 @@ func (p *Parser) parseQueryStatementInternal(hint *ast.Hint) (stmt *ast.QuerySta
 
 func (p *Parser) parsePipeOperator() ast.PipeOperator {
 	pos := p.expect("|>").Pos
-	switch p.Token.Kind {
-	case "SELECT":
+	switch {
+	case p.Token.Kind == "SELECT":
 		p.nextToken()
 
 		allOrDistinct := p.tryParseAllOrDistinct()
@@ -421,19 +421,36 @@ func (p *Parser) parsePipeOperator() ast.PipeOperator {
 			As:            as,
 			Results:       results,
 		}
-	case "WHERE":
+	case p.Token.Kind == "WHERE":
 		p.nextToken()
 		expr := p.parseExpr()
 		return &ast.PipeWhere{
 			Pipe: pos,
 			Expr: expr,
 		}
-	case "AS":
+	case p.Token.Kind == "AS":
 		p.nextToken()
 		return &ast.PipeAs{Pipe: pos, Alias: p.parseIdent()}
-	case "JOIN", "INNER", "CROSS", "FULL", "LEFT", "RIGHT", "HASH", "LOOKUP":
+	case p.Token.Kind == "JOIN", p.Token.Kind == "INNER", p.Token.Kind == "CROSS",
+		p.Token.Kind == "FULL", p.Token.Kind == "LEFT", p.Token.Kind == "RIGHT",
+		p.Token.Kind == "HASH", p.Token.Kind == "LOOKUP":
 		return p.parsePipeJoin(pos)
-	case "SET":
+	case p.Token.IsKeywordLike("DROP"):
+		p.nextToken()
+		columns := []*ast.Ident{p.parseIdent()}
+		for p.Token.Kind == "," {
+			p.nextToken()
+			// Pipe operators permit a trailing comma before a closing parenthesis, next pipe, statement separator, or EOF.
+			if p.Token.Kind == ")" || p.Token.Kind == "|>" || p.Token.Kind == ";" || p.Token.Kind == token.TokenEOF {
+				break
+			}
+			columns = append(columns, p.parseIdent())
+		}
+		return &ast.PipeDrop{
+			Pipe:    pos,
+			Columns: columns,
+		}
+	case p.Token.Kind == "SET":
 		p.nextToken()
 		items := []*ast.PipeSetItem{p.parsePipeSetItem()}
 		for p.Token.Kind == "," {
@@ -444,11 +461,8 @@ func (p *Parser) parsePipeOperator() ast.PipeOperator {
 			}
 			items = append(items, p.parsePipeSetItem())
 		}
-		return &ast.PipeSet{
-			Pipe:  pos,
-			Items: items,
-		}
-	case "LIMIT":
+		return &ast.PipeSet{Pipe: pos, Items: items}
+	case p.Token.Kind == "LIMIT":
 		p.nextToken()
 		return &ast.PipeLimit{
 			Pipe:   pos,
