@@ -8,12 +8,13 @@ CREATE TABLE type_audit.proto_columns (
   scalar DATE,
   sized STRING(32),
   uuid UUID,
+  qualified_uuid `UUID`.Message,
 ) PRIMARY KEY(id)
 
 --- AST
 &ast.CreateTable{
-  Rparen:           211,
-  PrimaryKeyRparen: 227,
+  Rparen:           244,
+  PrimaryKeyRparen: 260,
   Name:             &ast.Path{
     Idents: []*ast.Ident{
       &ast.Ident{
@@ -179,6 +180,30 @@ CREATE TABLE type_audit.proto_columns (
       },
       Hidden: -1,
     },
+    &ast.ColumnDef{
+      Null: -1,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 213,
+        NameEnd: 227,
+        Name:    "qualified_uuid",
+      },
+      Type: &ast.NamedType{
+        Path: []*ast.Ident{
+          &ast.Ident{
+            NamePos: 228,
+            NameEnd: 234,
+            Name:    "UUID",
+          },
+          &ast.Ident{
+            NamePos: 235,
+            NameEnd: 242,
+            Name:    "Message",
+          },
+        },
+      },
+      Hidden: -1,
+    },
   },
   PrimaryKeys: []*ast.IndexKey{
     &ast.IndexKey{
@@ -186,8 +211,8 @@ CREATE TABLE type_audit.proto_columns (
       Lparen: -1,
       Rparen: -1,
       Name:   &ast.Ident{
-        NamePos: 225,
-        NameEnd: 227,
+        NamePos: 258,
+        NameEnd: 260,
         Name:    "id",
       },
     },
@@ -203,5 +228,6 @@ CREATE TABLE type_audit.proto_columns (
   root_date `Date`,
   scalar DATE,
   sized STRING(32),
-  uuid UUID
+  uuid UUID,
+  qualified_uuid `UUID`.Message
 ) PRIMARY KEY (id)

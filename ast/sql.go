@@ -1506,9 +1506,13 @@ func (a *ArraySchemaType) sqlWithItem(itemSQL string) string {
 func columnTypeSQL(t SchemaType) string {
 	switch t := t.(type) {
 	case *NamedType:
+		// The built-in UUID type is also a NamedType, so quote UUID only as a qualifier.
+		if len(t.Path) == 1 && char.EqualFold(t.Path[0].Name, "UUID") {
+			return t.SQL()
+		}
 		if len(t.Path) > 0 {
 			head := t.Path[0].sqlQuoteIf(
-				"BOOL", "BYTES", "DATE", "FLOAT32", "FLOAT64", "INT64", "JSON", "NUMERIC", "STRING", "TIMESTAMP", "TOKENLIST",
+				"BOOL", "BYTES", "DATE", "FLOAT32", "FLOAT64", "INT64", "JSON", "NUMERIC", "STRING", "TIMESTAMP", "TOKENLIST", "UUID",
 			)
 			return head + strOpt(len(t.Path) > 1, "."+sqlJoin(t.Path[1:], "."))
 		}

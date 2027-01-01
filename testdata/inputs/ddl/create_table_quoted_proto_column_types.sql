@@ -7,4 +7,5 @@ CREATE TABLE type_audit.proto_columns (
   scalar DATE,
   sized STRING(32),
   uuid UUID,
+  qualified_uuid `UUID`.Message,
 ) PRIMARY KEY(id)
