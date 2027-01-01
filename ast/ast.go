@@ -156,6 +156,7 @@ func (PipeSelect) isPipeOperator()       {}
 func (PipeWhere) isPipeOperator()        {}
 func (PipeAs) isPipeOperator()           {}
 func (PipeSetOperation) isPipeOperator() {}
+func (PipeDrop) isPipeOperator()         {}
 func (PipeSet) isPipeOperator()          {}
 func (PipeLimit) isPipeOperator()        {}
 
@@ -1214,6 +1215,18 @@ type PipeSetOperation struct {
 	Op            SetOp
 	AllOrDistinct AllOrDistinct
 	Queries       []*SubQuery // len(Queries) > 0
+}
+
+// PipeDrop is DROP pipe operator node.
+//
+//	|> DROP {{.Columns | sqlJoin ", "}}
+type PipeDrop struct {
+	// pos = Pipe
+	// end = Columns[$].end
+
+	Pipe token.Pos // position of "|>"
+
+	Columns []*Ident // len(Columns) > 0
 }
 
 // PipeSet is SET pipe operator node.
