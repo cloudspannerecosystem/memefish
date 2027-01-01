@@ -9,12 +9,15 @@ CREATE TABLE type_audit.proto_columns (
   sized STRING(32),
   uuid UUID,
   qualified_uuid `UUID`.Message,
+  root_pg `PG`,
+  qualified_pg `PG`.NUMERIC,
+  pg_array ARRAY<`PG`.Message>,
 ) PRIMARY KEY(id)
 
 --- AST
 &ast.CreateTable{
-  Rparen:           244,
-  PrimaryKeyRparen: 260,
+  Rparen:           321,
+  PrimaryKeyRparen: 337,
   Name:             &ast.Path{
     Idents: []*ast.Ident{
       &ast.Ident{
@@ -204,6 +207,78 @@ CREATE TABLE type_audit.proto_columns (
       },
       Hidden: -1,
     },
+    &ast.ColumnDef{
+      Null: -1,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 246,
+        NameEnd: 253,
+        Name:    "root_pg",
+      },
+      Type: &ast.NamedType{
+        Path: []*ast.Ident{
+          &ast.Ident{
+            NamePos: 254,
+            NameEnd: 258,
+            Name:    "PG",
+          },
+        },
+      },
+      Hidden: -1,
+    },
+    &ast.ColumnDef{
+      Null: -1,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 262,
+        NameEnd: 274,
+        Name:    "qualified_pg",
+      },
+      Type: &ast.NamedType{
+        Path: []*ast.Ident{
+          &ast.Ident{
+            NamePos: 275,
+            NameEnd: 279,
+            Name:    "PG",
+          },
+          &ast.Ident{
+            NamePos: 280,
+            NameEnd: 287,
+            Name:    "NUMERIC",
+          },
+        },
+      },
+      Hidden: -1,
+    },
+    &ast.ColumnDef{
+      Null: -1,
+      Key:  -1,
+      Name: &ast.Ident{
+        NamePos: 291,
+        NameEnd: 299,
+        Name:    "pg_array",
+      },
+      Type: &ast.ArraySchemaType{
+        Array:  300,
+        Gt:     318,
+        Rparen: -1,
+        Item:   &ast.NamedType{
+          Path: []*ast.Ident{
+            &ast.Ident{
+              NamePos: 306,
+              NameEnd: 310,
+              Name:    "PG",
+            },
+            &ast.Ident{
+              NamePos: 311,
+              NameEnd: 318,
+              Name:    "Message",
+            },
+          },
+        },
+      },
+      Hidden: -1,
+    },
   },
   PrimaryKeys: []*ast.IndexKey{
     &ast.IndexKey{
@@ -211,8 +286,8 @@ CREATE TABLE type_audit.proto_columns (
       Lparen: -1,
       Rparen: -1,
       Name:   &ast.Ident{
-        NamePos: 258,
-        NameEnd: 260,
+        NamePos: 335,
+        NameEnd: 337,
         Name:    "id",
       },
     },
@@ -229,5 +304,8 @@ CREATE TABLE type_audit.proto_columns (
   scalar DATE,
   sized STRING(32),
   uuid UUID,
-  qualified_uuid `UUID`.Message
+  qualified_uuid `UUID`.Message,
+  root_pg `PG`,
+  qualified_pg `PG`.NUMERIC,
+  pg_array ARRAY<`PG`.Message>
 ) PRIMARY KEY (id)

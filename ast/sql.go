@@ -1512,7 +1512,7 @@ func columnTypeSQL(t SchemaType) string {
 		}
 		if len(t.Path) > 0 {
 			head := t.Path[0].sqlQuoteIf(
-				"BOOL", "BYTES", "DATE", "FLOAT32", "FLOAT64", "INT64", "JSON", "NUMERIC", "STRING", "TIMESTAMP", "TOKENLIST", "UUID",
+				"BOOL", "BYTES", "DATE", "FLOAT32", "FLOAT64", "INT64", "JSON", "NUMERIC", "PG", "STRING", "TIMESTAMP", "TOKENLIST", "UUID",
 			)
 			return head + strOpt(len(t.Path) > 1, "."+sqlJoin(t.Path[1:], "."))
 		}

@@ -8,4 +8,7 @@ CREATE TABLE type_audit.proto_columns (
   sized STRING(32),
   uuid UUID,
   qualified_uuid `UUID`.Message,
+  root_pg `PG`,
+  qualified_pg `PG`.NUMERIC,
+  pg_array ARRAY<`PG`.Message>,
 ) PRIMARY KEY(id)
