@@ -431,6 +431,12 @@ func (p *Parser) parsePipeOperator() ast.PipeOperator {
 	case p.Token.Kind == "AS":
 		p.nextToken()
 		return &ast.PipeAs{Pipe: pos, Alias: p.parseIdent()}
+	case p.Token.Kind == "UNION":
+		return p.parsePipeSetOperation(pos, ast.SetOpUnion)
+	case p.Token.Kind == "INTERSECT":
+		return p.parsePipeSetOperation(pos, ast.SetOpIntersect)
+	case p.Token.Kind == "EXCEPT":
+		return p.parsePipeSetOperation(pos, ast.SetOpExcept)
 	case p.Token.IsKeywordLike("DROP"):
 		p.nextToken()
 		columns := []*ast.Ident{p.parseIdent()}
@@ -467,6 +473,41 @@ func (p *Parser) parsePipeOperator() ast.PipeOperator {
 		}
 	default:
 		panic(p.errorfAtToken(&p.Token, "expected pipe operator name, but: %q", p.Token.AsString))
+	}
+}
+
+func (p *Parser) parsePipeSetOperation(pos token.Pos, op ast.SetOp) *ast.PipeSetOperation {
+	p.nextToken()
+	allOrDistinct := p.parseAllOrDistinct()
+	queries := []*ast.SubQuery{p.parsePipeSetOperationQuery()}
+	trailingComma := token.InvalidPos
+	for p.Token.Kind == "," {
+		comma := p.Token.Pos
+		p.nextToken()
+		// Pipe set operations permit a trailing comma after the final RHS.
+		if p.Token.Kind != "(" {
+			trailingComma = comma
+			break
+		}
+		queries = append(queries, p.parsePipeSetOperationQuery())
+	}
+	return &ast.PipeSetOperation{
+		Pipe:          pos,
+		TrailingComma: trailingComma,
+		Op:            op,
+		AllOrDistinct: allOrDistinct,
+		Queries:       queries,
+	}
+}
+
+func (p *Parser) parsePipeSetOperationQuery() *ast.SubQuery {
+	lparen := p.expect("(").Pos
+	query := p.parseQueryExpr()
+	rparen := p.expect(")").Pos
+	return &ast.SubQuery{
+		Lparen: lparen,
+		Rparen: rparen,
+		Query:  query,
 	}
 }
 
